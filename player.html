@@ -9,7 +9,7 @@
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.19';
+  window.CXBUILT='web2.9.20';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -147,7 +147,7 @@
     }
     try{ if(window.MutationObserver){ new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true}); } }catch(e){}
     function tag(el){ return el?(el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+(typeof el.className==='string'&&el.className?'.'+el.className.split(' ')[0]:'')):'?'; }
-    function write(lines){ var bar=document.getElementById('cxProbeBar'); if(bar) bar.textContent=lines.join('\n'); }
+    function write(lines){ var bar=document.getElementById('cxProbeBar'); if(!bar){ mount(); bar=document.getElementById('cxProbeBar'); } if(bar) bar.textContent=lines.join('\n'); }
     function probePoints(){
       mount();
       var lines=['v'+VER];
@@ -159,8 +159,8 @@
           catch(e){ lines.push(p[0]+':err:'+String(e&&e.message||'').slice(0,14)); }
         });
       }catch(e){ lines.push('ERR:'+String((e&&e.message)||e).slice(0,40)); }
-      write(lines);
       try{ send({type:'diag',msg:'probe:'+lines.join('|')}); }catch(_){}
+      write(lines);
       return lines;
     }
     function probeFull(prev){
