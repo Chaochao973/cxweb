@@ -9,7 +9,7 @@
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.13';
+  window.CXBUILT='web2.9.16';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -101,6 +101,82 @@
       }
     });
   })();
+
+  /* --- 触摸兜底：列表行保证可点；定位钮热区不压到列表上 --- */
+  (function touchGuard(){
+    var st=document.createElement('style');
+    st.textContent=[
+      '#v3List .v3row,#v3Home .v3row{pointer-events:auto!important;content-visibility:visible!important;contain:none!important;}',
+      '#v3List .v3row *,#v3Home .v3row *{pointer-events:auto!important;}',
+      '#v3Locate::before{pointer-events:none!important;}',
+      '#v3Locate{touch-action:manipulation!important;}'
+    ].join('');
+    if(document.head) document.head.appendChild(st);
+    function guard(){
+      ['v3Home','v3List','v3Tabs'].forEach(function(id){
+        var el=document.getElementById(id);
+        if(el) el.style.setProperty('pointer-events','auto','important');
+      });
+      try{
+        var healed=window.__cxHealed;
+        if(healed && healed.length) send({type:'diag',msg:'heal:'+healed.join(',')});
+      }catch(e){}
+    }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',guard);
+    [300,900,1800,3000].forEach(function(ms){ setTimeout(guard,ms); });
+  })();
+
+  /* --- 遮挡探测角标：把真正挡住点击的层显示到屏幕左上角 --- */
+  (function probeTouch(){
+    var KEEP={'v3Home':1,'v3List':1,'v3Tabs':1,'v3Mini':1,'v3Prog':1,'v3Locate':1,'dirPage':1,'recAll':1,'secBgLayer':1,'mdDust':1,'secBgPick':1,'tabBar':1};
+    var bar=document.createElement('div');
+    bar.id='cxProbeBar';
+    bar.style.cssText='position:fixed;left:8px;top:8px;z-index:2147483200;max-width:64%;font:11px/1.5 -apple-system,sans-serif;color:#fff;background:rgba(0,0,0,.8);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 8px;white-space:pre-wrap;word-break:break-all';
+    bar.onclick=function(){ bar.style.display='none'; };
+    function tag(el){ return el?(el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+(typeof el.className==='string'&&el.className?'.'+el.className.split(' ')[0]:'')):'?'; }
+    function run(){
+      var W=innerWidth,H=innerHeight,lines=[];
+      var pts=[['nav',W/2,H-30],['row',W/2,H*0.3],['mid',W/2,H*0.5]];
+      pts.forEach(function(p){ var el=document.elementFromPoint(p[1],p[2]); lines.push(p[0]+':'+tag(el)); });
+      var all=document.querySelectorAll('body *');
+      for(var i=0;i<all.length;i++){
+        var el=all[i],cs;
+        try{ cs=getComputedStyle(el); }catch(e){ continue; }
+        if(cs.position!=='fixed'&&cs.position!=='absolute') continue;
+        if(cs.display==='none'||cs.visibility==='hidden') continue;
+        if(cs.pointerEvents==='none') continue;
+        var r=el.getBoundingClientRect();
+        if(r.width<W*0.85||r.height<H*0.85) continue;
+        var op=parseFloat(cs.opacity||'1'); if(isNaN(op))op=1;
+        var id=el.id||(typeof el.className==='string'?el.className.split(' ')[0]:'')||el.tagName;
+        lines.push('full:'+id+' op='+op.toFixed(2)+' z='+cs.zIndex);
+        if(op<0.12 && !KEEP[id]){ el.style.setProperty('pointer-events','none','important'); }
+      }
+      bar.textContent=lines.join('\n');
+      try{ send({type:'diag',msg:'probe:'+lines.join('|')}); }catch(e){}
+    }
+    function init(){ document.body.appendChild(bar); [800,1800,3000].forEach(function(ms){ setTimeout(run,ms); }); }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  })();
+
+  /* --- 裸桌面排查：清掉启动时残留的开屏/海报/舞台装饰层与锁滚动，列表与迷你条保留；
+     元素不删，运行时点按钮仍能正常打开播放页 --- */
+  function cxWipeDecor(){
+    try{
+      var root=document.documentElement;
+      root.classList.remove('poster-boot');
+      var cls=['fnPoster','cleanPoster','clu-land','stage-on','poster-on'];
+      if(document.body){ cls.forEach(function(k){ document.body.classList.remove(k); }); }
+      ['fnBoot','poster','stage','fnCover'].forEach(function(id){
+        var el=document.getElementById(id);
+        if(el){ el.classList.remove('on','out'); el.setAttribute('aria-hidden','true'); }
+      });
+      if(document.body) document.body.style.overflow='';
+    }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',cxWipeDecor);
+  window.addEventListener('load',function(){ setTimeout(cxWipeDecor,200); setTimeout(cxWipeDecor,900); });
+  setTimeout(cxWipeDecor,600); setTimeout(cxWipeDecor,1600);
 
   /* --- 锁屏按键 --- */
   window.__cxRemote=function(cmd,extra){
