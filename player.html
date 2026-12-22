@@ -9,7 +9,7 @@
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.18';
+  window.CXBUILT='web2.9.19';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -126,7 +126,7 @@
     [300,900,1800,3000].forEach(function(ms){ setTimeout(guard,ms); });
   })();
 
-  /* --- 遮挡探测角标（抗清理 + 错误可见 + 立即首跑） --- */
+  /* --- 遮挡探测角标：先出三点命中，全屏层扫描分片后置 --- */
   (function probeTouch(){
     var VER=(window.CXBUILT||'?');
     var KEEP={'v3Home':1,'v3List':1,'v3Tabs':1,'v3Mini':1,'v3Prog':1,'v3Locate':1,'dirPage':1,'recAll':1,'secBgLayer':1,'mdDust':1,'secBgPick':1,'tabBar':1};
@@ -135,7 +135,7 @@
       if(bar) return bar;
       bar=document.createElement('div');
       bar.id='cxProbeBar';
-      bar.style.cssText='position:fixed;left:8px;top:8px;z-index:2147483200;max-width:64%;font:11px/1.5 -apple-system,sans-serif;color:#fff!important;background:rgba(0,0,0,.85)!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:8px;padding:6px 8px;white-space:pre-wrap;word-break:break-all;pointer-events:auto!important';
+      bar.style.cssText='position:fixed;left:8px;top:8px;z-index:2147483200;max-width:70%;font:11px/1.5 -apple-system,sans-serif;color:#fff!important;background:rgba(0,0,0,.85)!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:8px;padding:6px 8px;white-space:pre-wrap;word-break:break-all;pointer-events:auto!important';
       bar.onclick=function(){ bar.style.display='none'; };
       return bar;
     }
@@ -145,26 +145,29 @@
       if(bar.parentNode!==host) host.appendChild(bar);
       if(!bar.textContent) bar.textContent='v'+VER;
     }
-    try{
-      if(window.MutationObserver){
-        new MutationObserver(function(){ mount(); }).observe(document.documentElement,{childList:true,subtree:true});
-      }
-    }catch(e){}
+    try{ if(window.MutationObserver){ new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true}); } }catch(e){}
     function tag(el){ return el?(el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+(typeof el.className==='string'&&el.className?'.'+el.className.split(' ')[0]:'')):'?'; }
-    function run(){
+    function write(lines){ var bar=document.getElementById('cxProbeBar'); if(bar) bar.textContent=lines.join('\n'); }
+    function probePoints(){
       mount();
-      var bar=document.getElementById('cxProbeBar'); if(!bar) return;
       var lines=['v'+VER];
       try{
         var W=window.innerWidth||innerWidth,H=window.innerHeight||innerHeight;
         var pts=[['nav',W/2,H-30],['row',W/2,H*0.3],['mid',W/2,H*0.5]];
         pts.forEach(function(p){
           try{ var el=document.elementFromPoint(p[1],p[2]); lines.push(p[0]+':'+tag(el)); }
-          catch(e){ lines.push(p[0]+':err:'+String(e&&e.message||'').slice(0,12)); }
+          catch(e){ lines.push(p[0]+':err:'+String(e&&e.message||'').slice(0,14)); }
         });
-        var all=[];
-        try{ all=document.querySelectorAll('*'); }catch(e){ lines.push('q:err'); }
-        var full=0;
+      }catch(e){ lines.push('ERR:'+String((e&&e.message)||e).slice(0,40)); }
+      write(lines);
+      try{ send({type:'diag',msg:'probe:'+lines.join('|')}); }catch(_){}
+      return lines;
+    }
+    function probeFull(prev){
+      var lines=(prev||['v'+VER]).slice();
+      try{
+        var W=window.innerWidth||innerWidth,H=window.innerHeight||innerHeight;
+        var all=document.querySelectorAll('*'),full=0;
         for(var i=0;i<all.length;i++){
           var el=all[i],cs;
           try{ cs=getComputedStyle(el); }catch(e){ continue; }
@@ -180,13 +183,17 @@
           if(op<0.12 && !KEEP[id]){ el.style.setProperty('pointer-events','none','important'); }
         }
         lines.push('fullN='+full);
-      }catch(e){
-        lines.push('ERR:'+String((e&&e.message)||e).slice(0,40));
-      }
-      bar.textContent=lines.join('\n');
-      try{ send({type:'diag',msg:'probe:'+lines.join('|')}); }catch(_){}
+      }catch(e){ lines.push('FERR:'+String((e&&e.message)||e).slice(0,40)); }
+      write(lines);
+      try{ send({type:'diag',msg:'full:'+lines.slice(3).join('|')}); }catch(_){}
     }
-    function init(){ mount(); run(); [1200,2600,4000].forEach(function(ms){ setTimeout(run,ms); }); }
+    function init(){
+      mount();
+      var pts=probePoints();
+      setTimeout(function(){ probeFull(pts); },900);
+      setTimeout(function(){ probePoints(); },1800);
+      setTimeout(function(){ probePoints(); },3200);
+    }
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
   })();
 
