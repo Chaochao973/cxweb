@@ -14,8 +14,8 @@ function renderView(){ if(typeof renderAll==='function') renderAll(); }
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.55';
-  window.WEBVER = 'web2.9.55';
+  window.CXBUILT='web2.9.56';
+  window.WEBVER = 'web2.9.56';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -8685,7 +8685,7 @@ function cxHasLocalCopy(x){
 }
 function cxInShell(){ try{ return !!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge); }catch(e){ return false; } }
 function cxShellSave(obj){ try{ window.webkit.messageHandlers.cxBridge.postMessage(obj); return true; }catch(e){ return false; } }
-/* web2.9.55：旧壳直存「文件」失败、自动转存 App 本地曲库后的完成回调（壳会 evaluateJavaScript 调 __cxDlDone("歌名|歌手", ok, reason)） */
+/* web2.9.56：旧壳直存「文件」失败、自动转存 App 本地曲库后的完成回调（壳会 evaluateJavaScript 调 __cxDlDone("歌名|歌手", ok, reason)） */
 window.__cxDlDone=function(key,ok,reason){
   try{
     var nm=String(key==null?'':key).split('|')[0];
@@ -9491,7 +9491,7 @@ let _auErr=0;
 au.addEventListener('error',()=>{
   try{
     if(!au.currentSrc) return;
-    /* web2.9.55：qijieya 302 音源按音质降档重试（999→320→128），降到 128 还失败才跳下一首 */
+    /* web2.9.56：qijieya 302 音源按音质降档重试（999→320→128），降到 128 还失败才跳下一首 */
     try{
       var _qs=String(au.src||''), _qm=_qs.match(/^(https:\/\/api\.qijieya\.cn\/meting\/\?server=netease&type=url&id=\d+&br=)(\d+)/);
       if(_qm){
@@ -9993,7 +9993,7 @@ async function neHiResolve(x){
   neHiCache[id]='';
   return '';
 }
-/* web2.9.55：meting.api.redcha.cn 已挂(503) + QQ 匿名 vkey 停供 → 在线/探索的音源解析统一换到 gdstudio 公开接口（搜索 / 封面 / 歌词 / 直链） */
+/* web2.9.56：meting.api.redcha.cn 已挂(503) + QQ 匿名 vkey 停供 → 在线/探索的音源解析统一换到 gdstudio 公开接口（搜索 / 封面 / 歌词 / 直链） */
 const GD_API='https://music-api.gdstudio.xyz/api.php';
 const QJ_API='https://api.qijieya.cn/meting/?server=netease&type=';
 /* gdstudio 有频控(连发会 429)，所有搜索请求串行走队列 + 失败退避重试 */
@@ -16038,7 +16038,7 @@ async function lyFetchT(url,ms){
   finally{ clearTimeout(tid); }
 }
 async function lyNetease(q){
-  /* web2.9.55：meting 挂了改走 gdstudio 搜索 + 按 id 取词 */
+  /* web2.9.56：meting 挂了改走 gdstudio 搜索 + 按 id 取词 */
   const list=(typeof gdNeSearch==='function')?await gdNeSearch(q,6):[];
   if(!list.length) throw new Error('没搜到');
   const arr=await Promise.all(list.slice(0,4).map(async d=>{
@@ -21048,7 +21048,7 @@ window.__fnDefault=function(){
   function rows(){ return L.querySelectorAll('.v3row'); }
   function arr(){
     try{
-      /* web2.9.55：筛选态（歌手/专辑进去的列表）下多选/全选只针对当前筛选出来的歌，不再误选整库 */
+      /* web2.9.56：筛选态（歌手/专辑进去的列表）下多选/全选只针对当前筛选出来的歌，不再误选整库 */
       if(window.__v3Filt && window.__v3Filt.active && window.__v3Filt.active() && Array.isArray(window.__v3CurList)) return window.__v3CurList;
       return (typeof list!=='undefined'&&list)?list:[];
     }catch(e){ return []; }
@@ -22992,7 +22992,7 @@ window.__fnDefault=function(){
   }
   function probe(){
     if(_metingOK!==null) return Promise.resolve(_metingOK);
-    /* web2.9.55：改探 gdstudio 源 */
+    /* web2.9.56：改探 gdstudio 源 */
     if(typeof gdNeSearch==='function'){
       return gdNeSearch('周杰伦 晴天',3).then(function(d){ _metingOK=!!(Array.isArray(d)&&d.length); return _metingOK; })
         .catch(function(){ _metingOK=false; return false; });
@@ -34393,7 +34393,7 @@ html.theme-light .hAlbOn .haNm{color:#15171c}
     try{ var Q=document.getElementById('v3Q'); if(Q&&Q.value) Q.value=''; }catch(e){}
     try{ if(Q&&Q.value) Q.value=''; }catch(e){}
     try{ if(typeof window.__v3QueryClear==='function') window.__v3QueryClear(); }catch(e){}
-    /* web2.9.55：点专辑卡 → 歌手 + 专辑一起筛，列表只出这张专辑的歌（和卡上「N 首」对得上） */
+    /* web2.9.56：点专辑卡 → 歌手 + 专辑一起筛，列表只出这张专辑的歌（和卡上「N 首」对得上） */
     try{ window.__v3Filt && window.__v3Filt.set && window.__v3Filt.set({artist:a||'', album: al||'', lg:'all',fav:'all',lrc:'all',dur:'all',qty:'all'}); }catch(e){}
     try{ L.scrollTop=0; }catch(e){}
   }
@@ -34622,8 +34622,8 @@ html.theme-warmnight body.v3 #albPage.on{background-color:#171310!important}
 </script>
 
 <style id="fnFix54Css">
-/* web2.9.55：歌手/专辑筛选页顶部信息条（专辑名 · 年份 · 几首 + 播放全部 + 全选 + 返回） */
-#v3AlbBar{display:none;flex:none;align-items:center;gap:9px;margin:4px 14px 8px;padding:9px 10px 9px 12px;border-radius:18px;
+/* web2.9.56：歌手/专辑筛选页顶部信息条（专辑名 · 年份 · 几首 + 播放全部 + 全选 + 返回） */
+#v3AlbBar{display:none;flex:none;align-items:center;gap:9px;margin:calc(env(safe-area-inset-top) + 6px) 14px 8px;padding:9px 10px 9px 12px;border-radius:18px;
   background:linear-gradient(135deg,rgba(62,224,111,.16),rgba(255,255,255,.04));border:1px solid rgba(62,224,111,.28);box-sizing:border-box}
 #v3AlbBar.on{display:flex}
 #v3AlbBar .ab-ic{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;
@@ -34643,7 +34643,7 @@ html.theme-light #v3AlbBar button[data-act="all"]{background:#25b35b;color:#fff;
 html.theme-light #v3AlbBar button[data-act="all"].on{background:rgba(0,0,0,.06);color:#17211c;border-color:rgba(0,0,0,.14)}
 </style>
 <script id="fnFix54Js">
-/* web2.9.55：
+/* web2.9.56：
    ① 专辑卡点进去按「歌手 + 专辑」双条件筛，列表只出这张专辑的歌，和卡上的「N 首」一致；
    ② 筛选页顶部加信息条：专辑名 / 年份 / 几首 + 「播放全部」「全选」「✕」；
    ③ 「全选」直接进多选并选中当前列表全部歌曲（以前只能长按行、顶栏被藏了没有全选入口）；
