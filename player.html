@@ -14,8 +14,8 @@ function renderView(){ if(typeof renderAll==='function') renderAll(); }
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.56';
-  window.WEBVER = 'web2.9.56';
+  window.CXBUILT='web2.9.58';
+  window.WEBVER = 'web2.9.58';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -8685,7 +8685,7 @@ function cxHasLocalCopy(x){
 }
 function cxInShell(){ try{ return !!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge); }catch(e){ return false; } }
 function cxShellSave(obj){ try{ window.webkit.messageHandlers.cxBridge.postMessage(obj); return true; }catch(e){ return false; } }
-/* web2.9.56：旧壳直存「文件」失败、自动转存 App 本地曲库后的完成回调（壳会 evaluateJavaScript 调 __cxDlDone("歌名|歌手", ok, reason)） */
+/* web2.9.57：旧壳直存「文件」失败、自动转存 App 本地曲库后的完成回调（壳会 evaluateJavaScript 调 __cxDlDone("歌名|歌手", ok, reason)） */
 window.__cxDlDone=function(key,ok,reason){
   try{
     var nm=String(key==null?'':key).split('|')[0];
@@ -9491,7 +9491,7 @@ let _auErr=0;
 au.addEventListener('error',()=>{
   try{
     if(!au.currentSrc) return;
-    /* web2.9.56：qijieya 302 音源按音质降档重试（999→320→128），降到 128 还失败才跳下一首 */
+    /* web2.9.57：qijieya 302 音源按音质降档重试（999→320→128），降到 128 还失败才跳下一首 */
     try{
       var _qs=String(au.src||''), _qm=_qs.match(/^(https:\/\/api\.qijieya\.cn\/meting\/\?server=netease&type=url&id=\d+&br=)(\d+)/);
       if(_qm){
@@ -9993,7 +9993,7 @@ async function neHiResolve(x){
   neHiCache[id]='';
   return '';
 }
-/* web2.9.56：meting.api.redcha.cn 已挂(503) + QQ 匿名 vkey 停供 → 在线/探索的音源解析统一换到 gdstudio 公开接口（搜索 / 封面 / 歌词 / 直链） */
+/* web2.9.57：meting.api.redcha.cn 已挂(503) + QQ 匿名 vkey 停供 → 在线/探索的音源解析统一换到 gdstudio 公开接口（搜索 / 封面 / 歌词 / 直链） */
 const GD_API='https://music-api.gdstudio.xyz/api.php';
 const QJ_API='https://api.qijieya.cn/meting/?server=netease&type=';
 /* gdstudio 有频控(连发会 429)，所有搜索请求串行走队列 + 失败退避重试 */
@@ -16038,7 +16038,7 @@ async function lyFetchT(url,ms){
   finally{ clearTimeout(tid); }
 }
 async function lyNetease(q){
-  /* web2.9.56：meting 挂了改走 gdstudio 搜索 + 按 id 取词 */
+  /* web2.9.57：meting 挂了改走 gdstudio 搜索 + 按 id 取词 */
   const list=(typeof gdNeSearch==='function')?await gdNeSearch(q,6):[];
   if(!list.length) throw new Error('没搜到');
   const arr=await Promise.all(list.slice(0,4).map(async d=>{
@@ -16647,7 +16647,7 @@ initSheetDrag();
   let filt=Object.assign({},FILT_DEF);
   try{ const fo=JSON.parse(localStorage.getItem(FILT_KEY)||'null'); if(fo&&typeof fo==='object') filt=Object.assign({},FILT_DEF,fo); }catch(e){}
   function saveFilt(){ try{ localStorage.setItem(FILT_KEY,JSON.stringify(filt)); }catch(e){} }
-  function filtActive(){ return filt.lg!=='all'||filt.fav!=='all'||filt.lrc!=='all'||filt.dur!=='all'||!!filt.artist||!!filt.album; }
+  function filtActive(){ return (typeof window.__v3AlbumPool==='function')||filt.lg!=='all'||filt.fav!=='all'||filt.lrc!=='all'||filt.dur!=='all'||!!filt.artist||!!filt.album; }
   function matchFilt(x){
     if(filt.lg==='guo'&&x.lg!=='guo') return false;
     if(filt.lg==='yue'&&x.lg!=='yue') return false;
@@ -16745,10 +16745,16 @@ initSheetDrag();
     const q=(Q&&Q.value||'').trim().toLowerCase();
     const lt=String(window.__v3Letter||'');
     let base=SONGS;
-    if(window.__svMode==='local') base=base.filter(x=>x._local);
-    else base=base.filter(x=>!x._local);
-    if(lt) base=base.filter(x=>String(x.fst||'#')===lt);
-    base=base.filter(matchFilt);
+    const _pool=(typeof window.__v3AlbumPool==='function')?window.__v3AlbumPool:null;
+    if(_pool){
+      /* web2.9.57：专辑/本地导入专辑/智能歌单直通列表 —— 直接按传入歌曲集合筛，不依赖 x.al 是否写对、不分本站/本地 */
+      base=base.filter(function(x){ try{ return !!_pool(x); }catch(e){ return false; } });
+    }else{
+      if(window.__svMode==='local') base=base.filter(x=>x._local);
+      else base=base.filter(x=>!x._local);
+      if(lt) base=base.filter(x=>String(x.fst||'#')===lt);
+      base=base.filter(matchFilt);
+    }
     if(!q){ arr=base.slice(); }
     else{
       const hit=[];
@@ -16775,9 +16781,9 @@ initSheetDrag();
   window.__v3Filt={
     get:function(){ return Object.assign({},filt); },
     active:filtActive,
-    set:function(p){ Object.assign(filt,p||{}); saveFilt(); render(); },
-    reset:function(){ filt=Object.assign({},FILT_DEF); saveFilt(); render(); },
-    count:function(){ return SONGS.filter(matchFilt).length; },
+    set:function(p){ try{ window.__v3AlbumPool=null; }catch(e){} Object.assign(filt,p||{}); saveFilt(); render(); },
+    reset:function(){ try{ window.__v3AlbumPool=null; window.__v3AlbTok=0; }catch(e){} filt=Object.assign({},FILT_DEF); saveFilt(); render(); },
+    count:function(){ const _p=(typeof window.__v3AlbumPool==='function')?window.__v3AlbumPool:null; if(_p) return SONGS.filter(function(x){ try{ return !!_p(x); }catch(e){ return false; } }).length; return SONGS.filter(matchFilt).length; },
     artists:function(){ const o={}; SONGS.forEach(function(x){ const a=x.a||'未知'; o[a]=(o[a]||0)+1; }); return Object.keys(o).sort(function(a,b){ return (o[b]||0)-(o[a]||0); }); }
   };
   let __curRow=null, __curRowI=-1;
@@ -21048,7 +21054,7 @@ window.__fnDefault=function(){
   function rows(){ return L.querySelectorAll('.v3row'); }
   function arr(){
     try{
-      /* web2.9.56：筛选态（歌手/专辑进去的列表）下多选/全选只针对当前筛选出来的歌，不再误选整库 */
+      /* web2.9.57：筛选态（歌手/专辑进去的列表）下多选/全选只针对当前筛选出来的歌，不再误选整库 */
       if(window.__v3Filt && window.__v3Filt.active && window.__v3Filt.active() && Array.isArray(window.__v3CurList)) return window.__v3CurList;
       return (typeof list!=='undefined'&&list)?list:[];
     }catch(e){ return []; }
@@ -22992,7 +22998,7 @@ window.__fnDefault=function(){
   }
   function probe(){
     if(_metingOK!==null) return Promise.resolve(_metingOK);
-    /* web2.9.56：改探 gdstudio 源 */
+    /* web2.9.57：改探 gdstudio 源 */
     if(typeof gdNeSearch==='function'){
       return gdNeSearch('周杰伦 晴天',3).then(function(d){ _metingOK=!!(Array.isArray(d)&&d.length); return _metingOK; })
         .catch(function(){ _metingOK=false; return false; });
@@ -23064,37 +23070,57 @@ window.__fnDefault=function(){
     pbBtn.classList.toggle('on', !m);
   }
   function runReal(){
-    if(_run){ _stop=true; return; }
+    if(_run){ _stop=true; try{ if(window.__finRealCovers) window.__finRealCovers(); }catch(e){} try{ vToast('已停止补封面'); }catch(e){} return; }
     var todo=(typeof SONGS!=='undefined'?SONGS:[]).filter(function(x){ return !x.c; });
     if(!todo.length){ toast('所有歌曲都已有封面'); return; }
     _run=true; _stop=false; try{ window.__coverRunning=1; }catch(e){}
-    var done=0, ok=0, i=0, CON=5, t0=Date.now();
+    var done=0, ok=0, i=0, CON=5, t0=Date.now(), pending=0, lastAct=Date.now(), guarded=false;
     pbBtn.classList.add('on');
     function label(){
       var em=pbBtn&&pbBtn.querySelector('em');
       if(em) em.textContent='搜索中 '+done+'/'+todo.length+' · 点击停止';
     }
     label();
+    var wd=setInterval(function(){
+      try{
+        if(!_run){ clearInterval(wd); return; }
+        if(pending===0 && (i>=todo.length || _stop)){ clearInterval(wd); fin(); return; }
+        /* 看门狗：60 秒毫无进展且没有在途任务 → 强制收尾，绝不卡死在「点击停止」 */
+        if(pending===0 && Date.now()-lastAct>60000){ clearInterval(wd); _stop=true; fin(); }
+      }catch(e){}
+    }, 1200);
     function next(){
       if(_stop||i>=todo.length){ fin(); return; }
       var x=todo[i++];
-      Promise.race([oneCover(x), new Promise(function(r){ setTimeout(function(){ r(''); }, 15000); })]).then(function(u){
-        if(u&&!_stop){
-          x.c=u; x._poster=0; ok++;
-          var k=window.__metaKey?window.__metaKey(x):'';
-          if(k){ _covBuf[k]=u; _covN++; if(_covN>=20) flushCov(); }
-        }
-        done++;
-        if(done%2===0||done===todo.length) label();
-        next();
-      }).catch(function(){ done++; next(); });
+      pending++;
+      var p;
+      try{ p=oneCover(x); }catch(e){ p=Promise.resolve(''); }
+      Promise.resolve(p);
+      Promise.race([Promise.resolve(p), new Promise(function(r){ setTimeout(function(){ r(''); }, 15000); })]).then(function(u){
+        pending--; lastAct=Date.now();
+        try{
+          if(u&&!_stop){
+            x.c=u; x._poster=0; ok++;
+            var k=window.__metaKey?window.__metaKey(x):'';
+            if(k){ _covBuf[k]=u; _covN++; if(_covN>=20) flushCov(); }
+          }
+          done++;
+          if(done%2===0||done===todo.length) label();
+        }catch(e){}
+        try{ next(); }catch(e){ fin(); }
+      }, function(){
+        pending--; lastAct=Date.now(); done++;
+        try{ next(); }catch(e){ fin(); }
+      });
     }
-    for(var c=0;c<CON;c++) next();
-    var guarded=false;
+    window.__finRealCovers=fin;
+    try{ for(var c=0;c<CON;c++) next(); }catch(e){ _stop=true; fin(); return; }
     function fin(){
       if(guarded) return; guarded=true;
-      flushCov(); _run=false; try{ window.__coverRunning=0; }catch(e){}
+      try{ clearInterval(wd); }catch(e){}
+      flushCov(); _run=false; _stop=false; try{ window.__coverRunning=0; }catch(e){}
       try{ localStorage.setItem(PK,'0'); }catch(e){}
+      window.__finRealCovers=null;
       pbBtn.classList.remove('on'); paintPb(); liteRefresh();
       var sec=Math.max(1,Math.round((Date.now()-t0)/1000));
       toast(_stop? ('已停止 · 补上 '+ok+' 首') : ('补封面：成功 '+ok+' 首，未找到 '+(todo.length-ok)+' 首 · '+sec+'s'));
@@ -23126,6 +23152,8 @@ window.__fnDefault=function(){
   window.__cleanTitle=cleanTitle;
   function pureName(x){ return cleanTitle(x)||String((x&&x.n)||''); }
   function nz2(t){ return String(t||'').replace(/[\s·\-—_（）()\[\]【】,，.。!！?？'’"“”&]/g,'').toLowerCase(); }
+  /* web2.9.58：本段脚本独立作用域，之前这里调用了别的脚本里的 cleanNm → ReferenceError，补上本地实现 */
+  function cleanNm(t){ return String(t==null?'':t).replace(/[\u200b-\u200d\ufeff]/g,'').replace(/\s+/g,' ').trim(); }
   function kgAlb(kw){
     var cb='kgx'+Math.random().toString(36).slice(2,9);
     var u='https://mobiles.kugou.com/api/v3/search/song?format=jsonp&callback='+cb+'&keyword='+encodeURIComponent(kw)+'&page=1&pagesize=20&showtype=1';
@@ -34393,7 +34421,7 @@ html.theme-light .hAlbOn .haNm{color:#15171c}
     try{ var Q=document.getElementById('v3Q'); if(Q&&Q.value) Q.value=''; }catch(e){}
     try{ if(Q&&Q.value) Q.value=''; }catch(e){}
     try{ if(typeof window.__v3QueryClear==='function') window.__v3QueryClear(); }catch(e){}
-    /* web2.9.56：点专辑卡 → 歌手 + 专辑一起筛，列表只出这张专辑的歌（和卡上「N 首」对得上） */
+    /* web2.9.57：点专辑卡 → 歌手 + 专辑一起筛，列表只出这张专辑的歌（和卡上「N 首」对得上） */
     try{ window.__v3Filt && window.__v3Filt.set && window.__v3Filt.set({artist:a||'', album: al||'', lg:'all',fav:'all',lrc:'all',dur:'all',qty:'all'}); }catch(e){}
     try{ L.scrollTop=0; }catch(e){}
   }
@@ -34403,7 +34431,7 @@ html.theme-light .hAlbOn .haNm{color:#15171c}
     ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
     var _yb=c.querySelector('.haYr b');
     var _al=c.dataset.noal==='1'?'__noal__':(c.dataset.al||'');
-    try{ window.__v3AlbMeta={artist:c.dataset.art||'', album:_al, year:(_al==='__noal__'?'':(_yb?_yb.textContent:''))}; }catch(e){}
+    try{ window.__v3AlbOrigin=''; window.__v3AlbMeta={artist:c.dataset.art||'', album:_al, year:(_al==='__noal__'?'':(_yb?_yb.textContent:''))}; }catch(e){}
     openArtist(c.dataset.art, _al);
   },true);
   try{
@@ -34622,7 +34650,7 @@ html.theme-warmnight body.v3 #albPage.on{background-color:#171310!important}
 </script>
 
 <style id="fnFix54Css">
-/* web2.9.56：歌手/专辑筛选页顶部信息条（专辑名 · 年份 · 几首 + 播放全部 + 全选 + 返回） */
+/* web2.9.57：歌手/专辑筛选页顶部信息条（专辑名 · 年份 · 几首 + 播放全部 + 全选 + 返回） */
 #v3AlbBar{display:none;flex:none;align-items:center;gap:9px;margin:calc(env(safe-area-inset-top) + 6px) 14px 8px;padding:9px 10px 9px 12px;border-radius:18px;
   background:linear-gradient(135deg,rgba(62,224,111,.16),rgba(255,255,255,.04));border:1px solid rgba(62,224,111,.28);box-sizing:border-box}
 #v3AlbBar.on{display:flex}
@@ -34643,7 +34671,7 @@ html.theme-light #v3AlbBar button[data-act="all"]{background:#25b35b;color:#fff;
 html.theme-light #v3AlbBar button[data-act="all"].on{background:rgba(0,0,0,.06);color:#17211c;border-color:rgba(0,0,0,.14)}
 </style>
 <script id="fnFix54Js">
-/* web2.9.56：
+/* web2.9.57：
    ① 专辑卡点进去按「歌手 + 专辑」双条件筛，列表只出这张专辑的歌，和卡上的「N 首」一致；
    ② 筛选页顶部加信息条：专辑名 / 年份 / 几首 + 「播放全部」「全选」「✕」；
    ③ 「全选」直接进多选并选中当前列表全部歌曲（以前只能长按行、顶栏被藏了没有全选入口）；
@@ -34730,11 +34758,13 @@ html.theme-light #v3AlbBar button[data-act="all"].on{background:rgba(0,0,0,.06);
         try{ if(typeof window.__fnSelExit==='function') window.__fnSelExit(); }catch(e){}
         lastSig=''; setTimeout(sync,40);
       }else{
-        /* 退回首屏歌手 + 专辑卡片落地页 */
+        /* 退回首屏歌手 + 专辑卡片落地页；若从「专辑」板块进来的，退回专辑板块 */
+        var _from=(window.__v3AlbOrigin||''); window.__v3AlbOrigin='';
         try{ window.__v3Filt && window.__v3Filt.reset && window.__v3Filt.reset(); }catch(e){}
         try{ window.__v3Landing=true; document.body.classList.add('hLandOn'); }catch(e){}
         try{ window.__v3Render && window.__v3Render(); }catch(e){}
         try{ L.scrollTop=0; }catch(e){}
+        if(_from && _from!=='songs'){ lastSig=''; setTimeout(sync,30); setTimeout(function(){ try{ window.__navGo && window.__navGo(_from,{__force:1}); }catch(e){} },40); return; }
         lastSig=''; setTimeout(sync,60);
       }
       return;
@@ -34742,6 +34772,89 @@ html.theme-light #v3AlbBar button[data-act="all"].on{background:rgba(0,0,0,.06);
   },true);
   setInterval(sync,220);
   setTimeout(sync,400); setTimeout(sync,1200);
+})();
+</script>
+
+<script id="fnFix57Js">
+/* web2.9.57：干掉旧的专辑详情页（#listPage.albdetail 那套错位网格 / 大空白 / 转圈）
+   任何入口调 openAlbumSongs(专辑/歌单) → 统一走新的顶部信息条筛选列表页（和主页专辑卡同一套界面：顶部信息条 / 全选 / 播放）
+   按传入的歌曲对象集合筛，不依赖 x.al/x.a 字段：本地导歌进来的专辑、CUE 分轨、改名专辑、智能歌单都能正确进入 */
+(function(){
+  function yearOf(art, nm){
+    try{
+      var cs=document.querySelectorAll('.haCard[data-al]');
+      for(var i=0;i<cs.length;i++){
+        var c=cs[i]; if(c.dataset.art===art && c.dataset.al===nm){ var y=c.querySelector('.haYr b'); return y?y.textContent:''; }
+      }
+    }catch(e){}
+    return '';
+  }
+  function keyOf(x){
+    try{ if(x&&x.__k) return String(x.__k); if(typeof songKeyOf==='function'){ var k=songKeyOf(x); return k?String(k):''; } }catch(e){}
+    return '';
+  }
+  function closeLegacy(){
+    try{ var lp=document.getElementById('listPage'); if(lp){ lp.classList.remove('on'); lp.classList.remove('albdetail'); } }catch(e){}
+    try{ document.body.classList.remove('albmode'); }catch(e){}
+    try{ var st=document.getElementById('stage'); if(st&&st.classList.contains('on')&&typeof showStage==='function') showStage(false); }catch(e){}
+    try{ var ap=document.getElementById('albPage'); if(ap) ap.classList.remove('on'); }catch(e){}
+  }
+  function hook(){
+    if(window.__fn57Wrapped) return;
+    if(typeof window.openAlbumSongs!=='function'){ setTimeout(hook,250); return; }
+    window.__fn57Wrapped=1;
+    var prev=window.openAlbumSongs;
+    window.openAlbumSongs=function(a){
+      try{
+        if(a && a.name && typeof SONGS!=='undefined' && window.__v3Filt && typeof window.__v3Landing!=='undefined' && typeof window.__v3Render==='function'){
+          var nm=String(a.name||''), arr=(a.arr||[]).slice();
+          if(arr.length){
+            var keys={}; arr.forEach(function(x){ var k=keyOf(x); if(k) keys[k]=1; });
+            var inPool=function(x){
+              if(arr.indexOf(x)>=0) return true;
+              var k=keyOf(x); return !!(k && keys[k]);
+            };
+            var hit=0; SONGS.forEach(function(x){ if(inPool(x)) hit++; });
+            if(hit>=1){
+              var seg=document.body.dataset.seg||'songs';
+              var albOn=false; try{ var ap=document.getElementById('albPage'); albOn=!!(ap&&ap.classList.contains('on')); }catch(e){}
+              var origin=(seg==='alb'||albOn)?'alb':(seg!=='songs'?seg:'');
+              var art=String((arr[0]&&arr[0].a)||a.a||'');
+              var loc=0; arr.forEach(function(x){ if(x&&x._local) loc++; });
+              var mode=(loc>0 && (loc===arr.length || (arr[0]&&arr[0]._local)))?'local':'site';
+              closeLegacy();
+              window.__v3AlbOrigin=origin;
+              window.__v3AlbMeta={artist:art, album:nm, year:yearOf(art,nm)};
+              try{ window.__navGo && window.__navGo('songs',{__force:1}); }catch(e){}
+              var tok=++window.__v3AlbTok||(window.__v3AlbTok=1);
+              var t0=Date.now();
+              var apply=function(){
+                try{ window.__v3Landing=false; document.body.classList.remove('hLandOn'); }catch(e){}
+                try{ window.__svSet && window.__svSet(mode); }catch(e){}
+                try{ window.__v3Letter=''; }catch(e){}
+                try{ var Q=document.getElementById('v3Q'); if(Q && Q.value) Q.value=''; }catch(e){}
+                try{ if(typeof window.__v3QueryClear==='function') window.__v3QueryClear(); }catch(e){}
+                try{ window.__v3Filt.set({artist:art, album:nm, lg:'all',fav:'all',lrc:'all',dur:'all',qty:'all'}); }catch(e){}
+                window.__v3AlbumPool=inPool;
+                try{ window.__v3Render && window.__v3Render(); }catch(e){}
+                try{ var L=document.getElementById('v3List'); if(L) L.scrollTop=0; }catch(e){}
+              };
+              setTimeout(apply, 320);
+              setTimeout(function(){
+                try{
+                  if(window.__v3AlbTok!==tok) return;
+                  if(!window.__v3AlbumPool && (Date.now()-t0)<900) apply();
+                }catch(e){}
+              }, 780);
+              return true;
+            }
+          }
+        }
+      }catch(e){}
+      try{ return prev.apply(this, arguments); }catch(e){}
+    };
+  }
+  hook();
 })();
 </script>
 </body>
