@@ -35784,12 +35784,8 @@ html:not(.theme-light) body #exAddSrc{background:#151b18!important;border-color:
       b.onclick=function(){ try{ orig&&orig.apply(this,arguments); }catch(e){} setTimeout(paintExSec, 80); };
     }catch(e){}
   }
-  /* 2.9.67：入口统一收进「设置 → 工具 → 我的音源」，在线 / 探索页不再默认插入卡片和按钮 */
+  /* 2.9.67：入口只收在「设置 → 工具 → 我的音源」；在线 / 探索页不再插入任何卡片、按钮 */
   syncWebSrc();
-  setInterval(function(){
-    /* 只保留：在线资源「+」面板里那一枚「添加音源」快捷入口（不默认显示，点开面板才看见） */
-    decoratePlus();
-  }, 900);
   setTimeout(function(){ try{ syncWebSrc(); renderSrcBar&&renderSrcBar(); }catch(e){} }, 1200);
 })();
 </script>
