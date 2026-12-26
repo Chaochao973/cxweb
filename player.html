@@ -140,8 +140,8 @@ function renderView(){ if(typeof renderAll==='function') renderAll(); }
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.86';
-  window.WEBVER = 'web2.9.86';
+  window.CXBUILT='web2.9.87';
+  window.WEBVER = 'web2.9.87';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -6708,10 +6708,6 @@ html.theme-light:not(.theme-warm):not(.theme-warmnight) #listPage.albdetail .lro
     <button class="dp-card" id="dpLink">
       <i class="dp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9.6 14.4l4.8-4.8"/><path d="M7.2 16.8a3.9 3.9 0 010-5.5l2.2-2.2"/><path d="M16.8 7.2a3.9 3.9 0 010 5.5l-2.2 2.2"/></svg></i>
       <span class="dp-txt"><b>从链接导入</b><em>粘贴音频直链，下载存到本机</em></span><span class="dp-arrow">›</span>
-    </button>
-    <button class="dp-card" id="dpVideo">
-      <i class="dp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="3.4"/><path d="M10.2 9.6l4.6 2.4-4.6 2.4z" fill="currentColor" stroke="none"/></svg></i>
-      <span class="dp-txt"><b>导入视频</b><em>MP4 / MOV / WebM，导完直接进「视频」板块</em></span><span class="dp-arrow">›</span>
     </button>
     <div class="dp-sec">本机备份</div>
     <button class="dp-card" id="dpExportAudio">
@@ -22027,7 +22023,7 @@ window.__fnDefault=function(){
   };
 
   /* 视频导入：进视频板块并直接唤起视频选择（必须同步触发，iOS 才认用户手势） */
-  $('dpVideo').onclick=function(){
+  if($('dpVideo')) $('dpVideo').onclick=function(){
     try{ window.__fnDirClose(); }catch(e){}
     try{ openVideoPage(); }catch(e){}
     var f=document.getElementById('vpFile');
