@@ -140,8 +140,8 @@ function renderView(){ if(typeof renderAll==='function') renderAll(); }
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.81';
-  window.WEBVER = 'web2.9.81';
+  window.CXBUILT='web2.9.82';
+  window.WEBVER = 'web2.9.82';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -6568,7 +6568,7 @@ html.theme-light:not(.theme-warm):not(.theme-warmnight) #listPage.albdetail .lro
 
 
 </head>
-<body data-seg="songs">
+<body data-seg="alb">
 <script id="cxPerfGuardJs">
 /* 全局性能与稳定守卫：后台不跑定时器、定时器/rAF 单次异常不拖垮整站、resize 去抖 */
 (function(){
@@ -13568,9 +13568,10 @@ function fxClose(fromPop){
   return true;
 }
 window.__fnResetNavToSongs=function(){
-  document.body.dataset.seg='songs';
-  document.querySelectorAll('#v3Tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.k==='songs'); });
-  try{ if(window.__fnSyncKnob) window.__fnSyncKnob('songs'); }catch(e){}
+  /* web2.9.82：曲目页已删除，回主页一律落在「专辑」 */
+  document.body.dataset.seg='alb';
+  document.querySelectorAll('#v3Tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.k==='alb'); });
+  try{ if(window.__fnSyncKnob) window.__fnSyncKnob('alb'); }catch(e){}
   try{ if(window.__v3PillSync) window.__v3PillSync(); }catch(e){}
 };
 if($('#fxClose')) $('#fxClose').onclick=()=>fxClose();
@@ -17003,7 +17004,6 @@ initSheetDrag();
   <button id="v3mNext" aria-label="下一首"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.6 5.6l7.6 6.4-7.6 6.4V5.6z"/><path d="M4.4 5.6l7.6 6.4-7.6 6.4V5.6z"/></svg></button>
 </div>
 <div id="v3Tabs">
-  <button class="on" data-k="songs"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="4.6" width="2.4" height="12.4" rx="1.2"/><rect x="18.4" y="3" width="2.4" height="12" rx="1.2"/><path d="M9 4.6l11.8-2.1v4.2L9 8.6z"/><circle cx="7.7" cy="17.3" r="3"/><circle cx="17.1" cy="15.4" r="3"/></svg><span>歌曲</span></button>
   <button data-k="pl"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2.8" y="5.4" width="11.6" height="2.6" rx="1.3"/><rect x="2.8" y="10.2" width="11.6" height="2.6" rx="1.3"/><rect x="2.8" y="15" width="7.8" height="2.6" rx="1.3"/><circle cx="17.4" cy="16.3" r="2.7"/><rect x="18.6" y="7.6" width="2.2" height="8.7" rx="1.1"/></svg><span>歌单</span></button>
   <button data-k="dir"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4.8" width="9" height="5.6" rx="1.9"/><rect x="3" y="8" width="18" height="11.4" rx="2.7"/></svg><span>文件夹</span></button>
   <button data-k="alb"><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="5.8" rx="7.6" ry="2.6"/><rect x="4.4" y="5.8" width="15.2" height="11.6"/><path d="M4.4 17.4a7.6 2.6 0 0 0 15.2 0z"/><ellipse cx="12" cy="5.8" rx="7.6" ry="2.6" fill="none" stroke="rgba(0,0,0,.20)" stroke-width=".9"/><ellipse cx="12" cy="11" rx="7.6" ry="2.6" fill="none" stroke="rgba(0,0,0,.12)" stroke-width=".9"/></svg><span>专辑</span></button>
@@ -23210,9 +23210,7 @@ window.__fnDefault=function(){
   var backBtn=$('albBack');
   if(backBtn) backBtn.addEventListener('click',function(){
     if(singerCtx){ singerCtx=null; render(true); return; }
-    try{ close(); }catch(e){}
-    var sb=document.querySelector('#v3Tabs button[data-k="songs"]');
-    if(sb) sb.click();
+    /* web2.9.82：曲目页已删除，专辑页为首页，返回键停在专辑页不再退出 */
   },true);
 
   /* 安卓物理返回 */
@@ -33201,7 +33199,7 @@ html.theme-light #v3Tabs button[data-k="ex"].on{color:#e11d48}
   }
   function build(){
     var tabs=document.getElementById('v3Tabs'); if(!tabs) return;
-    if(!tabs.querySelector('button[data-k="ex"]') && tabs.querySelector('button[data-k="songs"]')){
+    if(!tabs.querySelector('button[data-k="ex"]')){
       var b=document.createElement('button'); b.type='button'; b.dataset.k='ex';
       b.innerHTML=ICON+'<span>探索</span>';
       b.onclick=function(e){ e.preventDefault(); e.stopPropagation(); fire(); };
@@ -35939,6 +35937,25 @@ html:not(.theme-light) body #exAddSrc{background:#151b18!important;border-color:
   /* 2.9.67：入口只收在「设置 → 工具 → 我的音源」；在线 / 探索页不再插入任何卡片、按钮 */
   syncWebSrc();
   setTimeout(function(){ try{ syncWebSrc(); renderSrcBar&&renderSrcBar(); }catch(e){} }, 1200);
+})();
+</script>
+
+<script>
+/* web2.9.82：曲目页已删除 —— 隐藏曲目板块，默认首页改为「专辑」 */
+(function(){
+  function home(){
+    try{ var h=document.getElementById('v3Home'); if(h){ h.style.display='none'; } }catch(e){}
+    try{
+      document.body.dataset.seg='alb';
+      document.querySelectorAll('#v3Tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.k==='alb'); });
+      var ap=document.getElementById('albPage');
+      if(window.__fnAlbOpen && !(ap&&ap.classList.contains('on'))) window.__fnAlbOpen();
+      if(window.__fnSyncKnob) window.__fnSyncKnob('alb');
+    }catch(e){}
+  }
+  window.__cxAlbHome=home;
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(home,350); });
+  else setTimeout(home,350);
 })();
 </script>
 <style id="fnNoGreenDot">#webDot,#v3Locate,#v3LocateTip,#v3LocateLbl,#fnIdxBar{display:none!important}</style>
