@@ -140,8 +140,8 @@ function renderView(){ if(typeof renderAll==='function') renderAll(); }
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.88';
-  window.WEBVER = 'web2.9.88';
+  window.CXBUILT='web2.9.89';
+  window.WEBVER = 'web2.9.89';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -6809,7 +6809,7 @@ html.theme-light:not(.theme-warm):not(.theme-warmnight) #listPage.albdetail .lro
     <tbody id="tbAll"></tbody>
   </table>
   <div id="webWrap">
-    <div class="web-head"><span id="webTitle">在线资源</span><button class="iconbtn" id="webBack">返回</button></div>
+    <div class="web-head"><span id="webTitle">在线搜索</span><button class="iconbtn" id="webBack">返回</button></div>
     <div id="webCats"></div>
     <div id="webNow"></div>
     <div class="web-q"><input id="webQ" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入歌名或歌手，搜 QQ / 酷狗 / 酷我"><button id="webGo">搜</button></div>
@@ -13451,7 +13451,6 @@ function fxTools(){
     ['显示歌单', '底部导航是否出现歌单入口', 'nav_pl', 'pre'],
     ['显示文件夹', '底部导航是否出现文件夹入口', 'nav_dir', 'folder'],
     ['显示专辑', '底部导航是否出现专辑入口', 'nav_alb', 'layer'],
-    ['显示在线资源', '底部导航是否出现在线资源入口', 'nav_web', 'globe'],
     ['显示视频', '底部导航是否出现视频 / 电视入口', 'nav_video', 'video'],
     ['记住上次板块', '下次打开自动回到上次看的板块', 'memTab', 'clock', 0],
     ['固定启动板块', '每次打开都进同一个板块：'+fixTabTxt(), ()=>{ window.__cycleFixTab&&window.__cycleFixTab(); setTimeout(()=>fxRender(),60); }, 'pin'],
@@ -13462,7 +13461,6 @@ function fxTools(){
     ['链接播放', '粘贴音频直链直接放', ()=>{ fxTap('urlRow'); }, 'link'],
     ['复制当前歌词', '把当前这首的歌词全文复制到剪贴板', ()=>{ try{ window.__copyLrc&&window.__copyLrc(); }catch(e){} }, 'pre'],
     ['分享当前歌曲', '调系统分享面板，或复制「歌手 - 歌名」', ()=>{ try{ window.__shareSong&&window.__shareSong(); }catch(e){} }, 'link'],
-    ['在线资源', 'QQ · 酷狗 · 酷我 站内搜', ()=>{ fxClose(); fxTap('webRow'); }, 'globe'],
     ['添加到主屏幕', 'iPhone 用 Safari 添加，全屏打开', ()=>{ fxTap('pwaRow'); }, 'home'],
     ['$','数据'],
     ['清除播放记录', recTxt(), ()=>{ fxClose(); try{ window.__clearPlay&&window.__clearPlay(); }catch(e){} }, 'eraser'],
