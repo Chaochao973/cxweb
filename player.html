@@ -140,8 +140,8 @@ function renderView(){ if(typeof renderAll==='function') renderAll(); }
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.91';
-  window.WEBVER = 'web2.9.91';
+  window.CXBUILT='web2.9.92';
+  window.WEBVER = 'web2.9.92';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -31584,7 +31584,9 @@ html.theme-light #mdisc .md-cv{box-shadow:0 12px 30px rgba(0,0,0,.20),0 0 0 1px 
         btn.onclick=function(){
           var c=src[+btn.dataset.i]; if(!c) return;
           try{ closeEx(); }catch(e){}
-          try{ playCat(c); }catch(e){}
+          /* web2.9.92：不再进在线资源/在线搜索列表页，直接搜完就交给统一播放器开播 */
+          if(window.__cxPlayCatDirect){ window.__cxPlayCatDirect(c); }
+          else { try{ playCat(c); }catch(e){} }
         };
       });
     }
@@ -36219,6 +36221,27 @@ html.theme-light #exCats{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.06)
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bind); else bind();
   setTimeout(bind,1200); setTimeout(bind,3500);
 })();
+</script>
+<style id="fnNoOnlinePage">
+/* web2.9.92：在线资源 / 在线搜索列表页整体删除，不再显示 */
+#allPage{display:none!important}
+</style>
+<script id="cxPlayCatDirectJs">
+/* web2.9.92：探索页点在线分类 → 直接配歌开播，不再弹「在线资源/在线搜索」页面 */
+window.__cxPlayCatDirect=async function(cat){
+  if(!cat) return;
+  function toast(m){ try{ window.vToast&&vToast(m); }catch(e){} }
+  toast('正在为你配一批「'+cat.k+'」…');
+  try{
+    var arr=await collectWeb(cat.kw);
+    arr=(typeof _shuffleArr==='function')?_shuffleArr(arr||[]):(arr||[]);
+    if(!arr.length){ toast('这个分类暂时没搜到结果，换一个试试'); return; }
+    arr.forEach(function(v){ try{ v._web=1; }catch(e){} });
+    try{ window.__webArrDirect=arr; }catch(e){}
+    if(window.__webPlay) window.__webPlay(arr,0); else { window.list=arr; playSmart(0,1); }
+    toast('已为你配好 '+arr.length+' 首，开始播放');
+  }catch(e){ toast('网络不稳，没配到歌，再点一次试试'); }
+};
 </script>
 <style id="fnNoGreenDot">#webDot,#v3Locate,#v3LocateTip,#v3LocateLbl,#fnIdxBar{display:none!important}</style>
 </body>
