@@ -140,8 +140,8 @@ function renderView(){ if(typeof renderAll==='function') renderAll(); }
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.72';
-  window.WEBVER = 'web2.9.72';
+  window.CXBUILT='web2.9.73';
+  window.WEBVER = 'web2.9.73';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -9017,11 +9017,40 @@ function cxSaveBlob(b, filename, msg){
     return true;
   }catch(e){ return false; }
 }
+/* web2.9.73：下载全套里的图片改成「纯封面」—— 方形封面原图，不带歌词/标题/水印，可直接当歌曲封面用 */
+function cxCoverDataUrl(x){
+  return new Promise(function(res,rej){
+    function cands(){
+      var a=[]; function push(u){ u=String(u||''); if(u&&a.indexOf(u)<0) a.push(u); }
+      try{ push(window.__hdCoverBig?window.__hdCoverBig(x.c||''):''); }catch(e){}
+      try{ push(window.__hdCover?window.__hdCover(x.c||''):''); }catch(e){}
+      push(x.c||'');
+      return a;
+    }
+    function load(url){ return new Promise(function(r){ var im=new Image(); im.crossOrigin='anonymous'; im.onload=function(){ r(im); }; im.onerror=function(){ r(null); }; im.src=url; }); }
+    function fetchBlobURL(url){ return fetch(url,{mode:'cors',cache:'force-cache'}).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(b){ return URL.createObjectURL(b); }); }
+    (function step(list){
+      if(!list.length){ res(null); return; }
+      var url=list.shift();
+      load(url).then(function(im){
+        if(im) return im;
+        return fetchBlobURL(url).then(function(bu){ return load(bu); }).catch(function(){ return null; });
+      }).then(function(im){
+        if(!im){ step(list); return; }
+        var S=1080, c=document.createElement('canvas'); c.width=S; c.height=S;
+        var g=c.getContext('2d');
+        g.fillStyle='#0b0d0c'; g.fillRect(0,0,S,S);
+        var k=Math.max(S/im.width,S/im.height), dw=im.width*k, dh=im.height*k;
+        g.drawImage(im,(S-dw)/2,(S-dh)/2,dw,dh);
+        res(c.toDataURL('image/png'));
+      }).catch(function(){ step(list); });
+    })(cands());
+  });
+}
+window.__cxCoverDataUrl=cxCoverDataUrl;
 function cxPosterToShell(x, name){
   try{
-    var mk=(typeof window.__cxMakePosterFor==='function')?window.__cxMakePosterFor:(typeof window.__cxMakePoster==='function'?window.__cxMakePoster:null);
-    if(!mk) return;
-    mk(x).then(function(u){
+    cxCoverDataUrl(x).then(function(u){
       if(u) cxShellSave({type:'saveFile',kind:'poster',name:name,data:u});
     }).catch(function(){});
   }catch(e){}
@@ -9036,7 +9065,7 @@ function dlPack(x){
     bumpDl('site');
     dlSongRec(x,'s');
     const mb=(x.s&&x.s>1048576)?('（约 '+Math.max(1,Math.round(x.s/1048576))+'MB）'):'';
-    vToast('正在保存全套到手机…'+mb+' 歌曲+歌词+海报',6000);
+    vToast('正在保存全套到手机…'+mb+' 歌曲+歌词+封面',6000);
     try{ window.__cxPendAudio=window.__cxPendAudio||{}; window.__cxPendAudio[name]=x; }catch(e){}
     cxShellSave({type:'saveFile',kind:'audio',name:name,artist:(x.a||''),url:x.u,ext:ext});
     if(lrc) cxShellSave({type:'saveFile',kind:'lyric',name:name,text:lrc});
@@ -9046,7 +9075,7 @@ function dlPack(x){
   if(cxHasLocalCopy(x)){ vToast('这首已经在本地了，不会再下一遍（本地页签可听）',2600); return; }
   bumpDl('site');
   dlSongRec(x,'s');
-  vToast('正在准备下载：歌曲 + 歌词 + 海报…');
+  vToast('正在准备下载：歌曲 + 歌词 + 封面…');
   fetch(x.u,{cache:'no-store'}).then(r=>{
     if(!r.ok) throw 0;
     return r.blob();
@@ -9059,12 +9088,11 @@ function dlPack(x){
     }
     setTimeout(function(){
       try{
-        var mk=(typeof window.__cxMakePosterFor==='function')?window.__cxMakePosterFor:(typeof window.__cxMakePoster==='function'?window.__cxMakePoster:null);
-        if(mk){
-          mk(x).then(function(u){
-            cxSaveBlob(cxDataURLtoBlob(u), name+'.png', '全套已发出：歌曲 + 歌词 + 海报（去「文件」App → 下载 查收）');
-          }).catch(function(){ vToast('歌曲和歌词已下载；海报生成失败',4600); });
-        } else { vToast('歌曲和歌词已下载；海报生成器未就绪',4600); }
+        if(typeof cxCoverDataUrl==='function'){
+          cxCoverDataUrl(x).then(function(u){
+            cxSaveBlob(cxDataURLtoBlob(u), name+'.png', '全套已发出：歌曲 + 歌词 + 封面（去「文件」App → 下载 查收）');
+          }).catch(function(){ vToast('歌曲和歌词已下载；封面获取失败',4600); });
+        } else { vToast('歌曲和歌词已下载；封面未就绪',4600); }
       }catch(e){}
     }, 1000);
   }).catch(()=>{
