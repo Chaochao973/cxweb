@@ -140,8 +140,8 @@ function renderView(){ if(typeof renderAll==='function') renderAll(); }
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.82';
-  window.WEBVER = 'web2.9.82';
+  window.CXBUILT='web2.9.83';
+  window.WEBVER = 'web2.9.83';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -31519,6 +31519,34 @@ html.theme-light #mdisc .md-cv{box-shadow:0 12px 30px rgba(0,0,0,.20),0 0 0 1px 
     return '<div class="ex-card" data-id="'+esc(x.id)+'"><div class="th"><img loading="lazy" src="'+esc(x.img)+'" alt=""><span class="pc">▶ '+fmt(x.pc)+'</span></div><b>'+esc(x.name)+'</b></div>';
   }
   var body=page.querySelector('#exBody');
+  /* web2.9.83：在线板块的全部分类，按组以纯文字并入探索页 */
+  var catNode=null;
+  function ensureCats(){
+    if(!catNode){
+      catNode=el('div'); catNode.id='exCats'; catNode.className='ex-cats';
+      var src=(typeof WEB_CATS!=='undefined'&&WEB_CATS.length)?WEB_CATS:[];
+      var groups=[], map={};
+      src.forEach(function(c,i){
+        var g=c.g||'分类'; if(!map[g]){ map[g]={g:g, items:[]}; groups.push(map[g]); }
+        map[g].items.push({c:c, i:i});
+      });
+      var h='<div class="ex-cats-hd"><b>在线分类</b><i>'+src.length+' 个 · 点一下直接播</i></div>';
+      groups.forEach(function(gr){
+        h+='<div class="ex-cats-grp"><span class="ex-cats-g">'+esc(gr.g)+'</span><div class="ex-cats-list">'+
+          gr.items.map(function(it){ return '<button type="button" class="ex-cat-t" data-i="'+it.i+'">'+esc(it.c.k)+'</button>'; }).join('')+
+        '</div></div>';
+      });
+      catNode.innerHTML=h;
+      catNode.querySelectorAll('.ex-cat-t').forEach(function(b){
+        b.onclick=function(){
+          var c=src[+b.dataset.i]; if(!c) return;
+          try{ closeEx(); }catch(e){}
+          try{ playCat(c); }catch(e){}
+        };
+      });
+    }
+    if(catNode.parentNode!==body){ body.insertBefore(catNode, body.firstChild); }
+  }
   function addSec(cat,pageNo){
     pageNo=pageNo||((PAGES[cat]||0)+1);
     var sec=el('div','ex-sec'); sec.dataset.cat=cat;
@@ -31668,6 +31696,7 @@ html.theme-light #mdisc .md-cv{box-shadow:0 12px 30px rgba(0,0,0,.20),0 0 0 1px 
     try{ var _m=document.getElementById('v3Mini'); if(_m){ _m.classList.remove('away','cx-off'); _m.style.removeProperty('display'); _m.style.removeProperty('opacity'); } }catch(e){}
     body.innerHTML=''; idx=0; PAGES={}; SEENID={};      /* 每次进来都重新拉，内容实时；去重表同步清空 */
     renderFavSec();
+    try{ ensureCats(); }catch(e){}
     addNeSec(); addRankSec();
     loadMore(); setTimeout(loadMore,600);
     drainOn=false; setTimeout(function(){ try{ loadAll(); }catch(e){} },1200);
@@ -34516,8 +34545,10 @@ html.theme-light .hLand .hSec b{color:#3c4046}
   }
   window.__openOnline=openOnline;
   function buildOnlineTab(){
+    /* web2.9.83：在线板块已并入探索页，不再生成「在线」底栏入口 */
     var tabs=document.getElementById('v3Tabs'); if(!tabs) return;
-    if(tabs.querySelector('button[data-k="online"]')) return;
+    var old=tabs.querySelector('button[data-k="online"]'); if(old) old.remove();
+    return;
     var b=document.createElement('button'); b.type='button'; b.dataset.k='online';
     b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.4 2.2 3.6 5.2 3.6 8.6s-1.2 6.4-3.6 8.6c-2.4-2.2-3.6-5.2-3.6-8.6s1.2-6.4 3.6-8.6z"/></svg><span>在线</span>';
     b.onclick=function(e){ if(e&&e.preventDefault) e.preventDefault(); if(e&&e.stopPropagation) e.stopPropagation(); openOnline(); };
@@ -34961,7 +34992,7 @@ html.theme-light .hAlbOn .haNm{color:#15171c}
     try{
       var w=wrap(), ap=document.getElementById('allPage');
       if(!w||!ap||!ap.classList.contains('on')||w.style.display!=='block') return;
-      if(w.classList.contains('nowmode')||w.classList.contains('catmode')) return;
+      return; /* web2.9.83：在线分类已以文字并入探索页，在线页不再自动铺分类宫格 */
       if(w.classList.contains('qopen')) return;
       var ly=document.getElementById('wnLy'); if(ly&&ly.classList.contains('on')) return;
       if(window.__webCats&&window.__webCats.setCatMode) window.__webCats.setCatMode(true);
@@ -35958,6 +35989,20 @@ html:not(.theme-light) body #exAddSrc{background:#151b18!important;border-color:
   else setTimeout(home,350);
 })();
 </script>
+<style id="exCatsCss">
+#exCats{margin:2px 14px 12px;padding:10px 12px 8px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
+#exCats .ex-cats-hd{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px}
+#exCats .ex-cats-hd b{font-size:.9375rem;font-weight:800;color:var(--acc,#3ee06f)}
+#exCats .ex-cats-hd i{font-style:normal;font-size:.6875rem;opacity:.55}
+#exCats .ex-cats-grp{display:flex;align-items:flex-start;gap:8px;margin:7px 0}
+#exCats .ex-cats-g{flex:none;width:30px;padding-top:5px;font-size:.6875rem;opacity:.55;line-height:1.2}
+#exCats .ex-cats-list{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
+#exCats .ex-cat-t{padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.05);color:inherit;font-size:.75rem;line-height:1.15}
+#exCats .ex-cat-t:active{background:rgba(62,224,111,.18);border-color:rgba(62,224,111,.45)}
+html.theme-light #exCats{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.06)}
+html.theme-light #exCats .ex-cat-t{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.08)}
+#webCatBtn{display:none!important}
+</style>
 <style id="fnNoGreenDot">#webDot,#v3Locate,#v3LocateTip,#v3LocateLbl,#fnIdxBar{display:none!important}</style>
 </body>
 </html>
