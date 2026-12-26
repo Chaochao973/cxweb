@@ -140,8 +140,8 @@ function renderView(){ if(typeof renderAll==='function') renderAll(); }
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.79';
-  window.WEBVER = 'web2.9.79';
+  window.CXBUILT='web2.9.80';
+  window.WEBVER = 'web2.9.80';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -13378,17 +13378,6 @@ function fxTools(){
     ['迷你条进度条', '迷你播放器上的进度显示（圆环 / 细线 / 数字）一键隐藏', 'mbProg', 'prog', 1],
     ['迷你条圆环进度', '迷你播放器封面上那圈细环，显示播放到哪了', 'mbRingShow', 'prog', 1],
     ['迷你条细进度线', '迷你条底部一条 2px 细线跟着播放走（不喜欢就关）', 'mbBarShow', 'prog', 0],
-    ['$','启动 App'],
-    ['开屏动画', '启动时播出「超幸运」开屏；关掉直接从界面进入', 'splashOn', 'star', 1],
-    ['开屏标题', '当前：「'+splashTitleTxt()+'」· 点一下输入自定义（留空＝超幸运）', ()=>{ window.__editSplashTitle&&window.__editSplashTitle(); }, 'text'],
-    ['开屏时长', '开屏停留：'+splashDurTxt()+'（1 秒 / 标准 / 1.8 秒 / 2.4 秒 / 3 秒）', ()=>{ window.__cycleSplashDur&&window.__cycleSplashDur(); setTimeout(()=>fxRender(),60); }, 'clock'],
-    ['开屏图标', '圆盘中心图案：'+splashIcTxt()+'（音符 / 唱片 / 心形 / 星形 / 圆点 / 无）', ()=>{ window.__cycleSplashIc&&window.__cycleSplashIc(); setTimeout(()=>fxRender(),60); }, 'star'],
-    ['开屏背景', '开屏底色：'+splashBgTxt()+'（深空 / 墨绿 / 纯黑 / 浅色）', ()=>{ window.__cycleSplashBg&&window.__cycleSplashBg(); setTimeout(()=>fxRender(),60); }, 'layer'],
-    ['开屏副标题', '当前：'+splashSubTxt()+'· 可自定义，{n} 会变成曲目数', ()=>{ window.__editSplashSub&&window.__editSplashSub(); }, 'text'],
-    ['开屏显示副标题', '开屏标题下面那行小字（含曲目数），不想要可关掉', 'splashCnt', 'prog', 1],
-    ['开屏效果', '当前：'+splashTxt()+'（转盘 / 淡入 / 音符律动 / 上浮 / 关闭）', ()=>{ window.__cycleSplash&&window.__cycleSplash(); setTimeout(()=>fxRender(),60); }, 'wave'],
-    ['启动自动播放', '进界面后自动接着播上次那首；关掉则静音待你点播放', 'autoPlay', 'play', 1],
-    ['启动即全屏', '开屏结束后直接进全屏播放页，进去即可上下滑切歌', 'startFull', 'play', 1],
     ['$','外观'],
     ['显示曲目数量', '曲目页顶部「曲目总数：N」标签，不想要可关掉', 'countOn', 'prog', 1],
     ['在线资源绿点', '在线资源里来源筛选的小圆点、正在播放那行的左侧绿条', 'webDot', 'pin', 1],
@@ -13477,8 +13466,8 @@ function fxRender(){
   var all=fxTools();
   var DROP={'设置项统计':1,'添加到主屏幕':1,'记住播放进度':1,'使用教程':1};
   var COMMON=['睡眠定时','循环方式','播放速度','离线缓存','均衡器与音效','歌词字号','外观','启动即全屏','导航栏/迷你条固定'];
-  var MAP={'播放':'播放与音效','歌词':'歌词','手势':'手势与操作','进度条':'进度条与迷你条','启动 App':'启动与开屏','动画':'外观与动画','外观':'外观与动画','导航':'导航','工具':'工具','备份与还原':'备份与还原','数据':'数据与清理','高级':'高级','关于':'关于'};
-  var ORDER=['常用','播放与音效','歌词','手势与操作','外观与动画','进度条与迷你条','启动与开屏','导航','工具','备份与还原','数据与清理','高级','关于'];
+  var MAP={'播放':'播放与音效','歌词':'歌词','手势':'手势与操作','进度条':'进度条与迷你条','动画':'外观与动画','外观':'外观与动画','导航':'导航','工具':'工具','备份与还原':'备份与还原','数据':'数据与清理','高级':'高级','关于':'关于'};
+  var ORDER=['常用','播放与音效','歌词','手势与操作','外观与动画','进度条与迷你条','导航','工具','备份与还原','数据与清理','高级','关于'];
   var groups={}; ORDER.forEach(function(n){ groups[n]=[]; });
   var curOld='';
   all.forEach(function(t){
