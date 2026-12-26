@@ -140,8 +140,8 @@ function renderView(){ if(typeof renderAll==='function') renderAll(); }
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.78';
-  window.WEBVER = 'web2.9.78';
+  window.CXBUILT='web2.9.79';
+  window.WEBVER = 'web2.9.79';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -10440,6 +10440,7 @@ const resolveCache={};
 const resolveInflight={};
 async function webResolve(x){
   if(!x) return '';
+  const _wT=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>''),new Promise(r=>setTimeout(()=>r(''),ms))]);
   /* web2.9.61：qijieya 的 type=url 已失效（返回空），碰到这种旧地址当作没有，重新解析 */
   try{ if(x.u && /api\.qijieya\.cn\/meting\/\?server=[^&]+&type=url/i.test(String(x.u))){ x.u=''; resolveCache[svKeyOf(x)]=''; } }catch(e){}
   if(x.u) return x.u;
@@ -10456,13 +10457,13 @@ async function webResolve(x){
   if(resolveInflight[k]) return resolveInflight[k];
   const job=(async()=>{
     let url='';
-    if(x.neId){ url=await neHiResolve(x).catch(()=>''); }
+    if(x.neId){ url=await _wT(neHiResolve(x),6000); }
     if(!url && x.mid){
       /* QQ 与网易并发：QQ 4 秒内给到就用它，超时则等网易 */
       const qqP=qqSongUrl(x.mid).catch(()=>'');
       const neP=webMetingResolve(x).catch(()=>'');
       const qqUrl=await Promise.race([qqP,new Promise(r=>setTimeout(()=>r(''),4200))]);
-      url=qqUrl||await neP;
+      url=qqUrl||await _wT(neP,5000);
       if(!url) url=await qqP.catch(()=>'');
       const bit=x.mid?qqBitOf(x.mid):'';
       if(url&&bit&&bit!=='128K') x.q=bit;   /* 拿到无损/320 才改标签，128 不乱标 */
@@ -10472,10 +10473,10 @@ async function webResolve(x){
       const never=new Promise(()=>{});
       const qmP=qqMatchResolve(x).then(u=>u||never).catch(()=>never);
       const neP=webMetingResolve(x).then(u=>u||never).catch(()=>never);
-      url=await Promise.race([qmP, neP, new Promise(r=>setTimeout(()=>r(''),14000))]).catch(()=> '');
+      url=await Promise.race([qmP, neP, new Promise(r=>setTimeout(()=>r(''),6000))]).catch(()=> '');
       if(url && x.mid && !x.q) x.q=qqBitOf(x.mid)||x.q;
     }
-    if(!url) url=await webMetingResolve(x);
+    if(!url) url=await _wT(webMetingResolve(x),4000);
     /* 只拿到 128K 时再搏一次：换平台找无损/320（极致档必搏，自动档也搏） */
     try{
       if(url && /128/.test(String(x.q||'')) && !/_hiDown/.test(String(x._hi||''))){
@@ -10563,7 +10564,8 @@ function webRow(x,i){
   const d=document.createElement('div'); d.className='wrow';
   d.dataset.i=String(i);
   const saved=svHas(svKeyOf(x));
-  const q=x.local?(x.q||''):((x.probed&&x.q&&x.q!=='未知')?x.q:'在线');
+  var _srcQ=/^(无损|Hi?-?Res|320K|192K|128K|64K|在线|试听)$/i.test(String(x.q||''))?x.q:'';
+  const q=x.local?(x.q||''):((x.probed&&x.q&&x.q!=='未知')?x.q:(_srcQ||'在线'));
   const lv=(q==='无损')?0:(/^3/.test(q)?1:2);
   d.innerHTML='<div class="wmid"><b></b><i class="wsub"></i></div>'+
     (q?'<span class="wq lv'+lv+'">'+esc(q)+'</span>':'')+
@@ -11048,11 +11050,16 @@ function setChip(i, q){
 async function probeOne(i,tok){
   const x=webArr[i]; if(!x||x.probed) return;
   const key=[x.n,x.a,Math.round(x.d||0)].join('|');
-  setChip(i,'…');
+  if(!/^(无损|Hi?-?Res|320K|192K|128K|64K)$/i.test(String(x.q||''))) setChip(i,'…');
   if(QKEY[key]){ x.q=QKEY[key]; x.probed=true; if(tok===probeTok) setChip(i,x.q); return; }
-  const u=await webResolve(x);
+  var _u='';
+  try{ _u=await withTimeoutP(webResolve(x), 7000, '解析'); }catch(e){ _u=''; }
   if(tok!==probeTok) return;
-  if(!u){ x.q='未知'; x.probed=true; setChip(i,'未知'); return; }
+  const u=_u;
+  if(!u){
+    var _sq=/^(无损|Hi?-?Res|320K|192K|128K|64K)$/i.test(String(x.q||''))?x.q:'未知';
+    x.q=_sq; x.probed=true; setChip(i,_sq); return;
+  }
   let q=await measureUrl(u, x.d||0);
   if(q==='未知'){ /* 服务器不给长度时测不出码率：用响应头/体积兜底，仍不行就保留来源档位，别标「未知」 */
     try{ var _inf=await qFetchInfo(u); var _lbl=qLabelOf(_inf, x.d||0); if(_lbl) q=_lbl; }catch(e){}
@@ -11308,6 +11315,9 @@ async function itSearch(kw){
     })).filter(x=>x.n&&x.u&&keepDur(x.d)&&!/instrumental|karaoke|伴奏|纯音乐|dj版|remix|翻自/i.test(x.n));
   }catch(e){ return []; }
 }
+function withTimeoutP(p, ms, label){
+  return Promise.race([Promise.resolve(p), new Promise((_,rej)=>setTimeout(()=>rej(new Error((label||'')+'超时')), ms))]);
+}
 async function collectWeb(kws){
   const picked=WEB_SRC.filter(s=>SEL_SRC[s.k]);
   const seen=new Set(), arr=[];
@@ -11323,7 +11333,7 @@ async function collectWeb(kws){
   kws.forEach(kw=>{
     picked.forEach(src=>{
       jobs.push((async()=>{
-        try{ (await src.f(kw)||[]).forEach(x=>{
+        try{ (await withTimeoutP(src.f(kw), 5000, src.k)||[]).forEach(x=>{
           if(!x||!x.n) return;
           const key=_catNorm(x.n)+'|'+_catNorm(x.a);
           if(seen.has(key)) return; seen.add(key); arr.push(x);
@@ -11436,6 +11446,8 @@ async function doWebSearch(){
   webKw=kw;
   try{ window.__webKw=kw; }catch(e){}
   if(!kw){ const wq=$('#webQ')||$('#q'); if(wq) wq.focus(); return; }
+  /* 搜索时退出分类卡片模式，否则结果区被 .catmode 隐藏，看起来像「搜了没反应」 */
+  try{ if(window.__webCats&&window.__webCats.setCatMode) window.__webCats.setCatMode(false); }catch(e){}
   histPush(kw);
   if(!$('#allPage').classList.contains('on')){ try{ openAll(); }catch(e){} }
   const seq=++webSeq;
@@ -11451,10 +11463,11 @@ async function doWebSearch(){
     return;
   }
   const results=await Promise.all(picked.map(async src=>{
-    try{ const arr=await src.f(kw); return {k:src.k, arr:arr||[]} }
+    try{ const arr=await withTimeoutP(src.f(kw), 5000, src.k); return {k:src.k, arr:arr||[]} }
     catch(e){
-      /* 自动再试一次：多数是偶发超时/被瞬时限流，不是登录问题 */
-      try{ const arr2=await src.f(kw); return {k:src.k, arr:arr2||[]} }
+      /* 超时不重试（再等一轮只会更久）；其它报错（多为瞬时限流）自动再试一次 */
+      if(/超时/.test(String((e&&e.message)||''))) return {k:src.k, err:'超时'};
+      try{ const arr2=await withTimeoutP(src.f(kw), 5000, src.k); return {k:src.k, arr:arr2||[]} }
       catch(e2){ return {k:src.k, err:(e2&&e2.message)||(e&&e.message)||'失败'} }
     }
   }));
