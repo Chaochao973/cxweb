@@ -140,8 +140,8 @@ function renderView(){ if(typeof renderAll==='function') renderAll(); }
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.71';
-  window.WEBVER = 'web2.9.71';
+  window.CXBUILT='web2.9.72';
+  window.WEBVER = 'web2.9.72';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -24879,9 +24879,9 @@ window.__fnDefault=function(){
       if(!lyr.length) lyr=all.slice(0,4);
       if(!lyr.length) lyr=['戴上耳机，世界就安静了'];
     }
-    /* web2.9.71：按 App 海报页的版式出图 —— 封面整幅铺满（不压暗），底部渐变压字，
-       歌名/歌手/歌词排在下方，去掉旧分享卡片的右上小方图与整屏重压暗 */
-    var W=1080,H=1920;
+    /* web2.9.72：分享海报版式 —— 封面做模糊背景 + 中间清晰封面方图 + 大字歌名/歌手/歌词，
+       不再整屏铺满原封面（那样看着就是一张封面图） */
+    var W=1080,H=1620;
     var FN='"PingFang SC","Hiragino Sans GB",-apple-system,BlinkMacSystemFont,sans-serif';
     var c=document.createElement('canvas'); c.width=W; c.height=H;
     var g=c.getContext('2d');
@@ -24896,59 +24896,82 @@ window.__fnDefault=function(){
       if(line) arr.push(line);
       return arr;
     }
+    function roundRect(x,y,w,h,r){
+      g.beginPath();
+      g.moveTo(x+r,y); g.lineTo(x+w-r,y); g.quadraticCurveTo(x+w,y,x+w,y+r);
+      g.lineTo(x+w,y+h-r); g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+      g.lineTo(x+r,y+h); g.quadraticCurveTo(x,y+h,x,y+h-r);
+      g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y); g.closePath();
+    }
     return posterLoadCover(cands).then(function(im){ return im; }).then(function(im){
-      g.fillStyle='#070b0d'; g.fillRect(0,0,W,H);
+      g.fillStyle='#060b08'; g.fillRect(0,0,W,H);
       if(im&&im.width){
-        var k=Math.max(W/im.width,H/im.height);
-        var dw=im.width*k, dh=im.height*k;
-        g.drawImage(im,(W-dw)/2,-(dh-H)*0.36,dw,dh);
-        /* 与海报页 #fnPoster .pshade 一致：上淡下重，中间封面原样可见 */
-        var sh=g.createLinearGradient(0,0,0,H);
-        sh.addColorStop(0,'rgba(0,0,0,.30)'); sh.addColorStop(.20,'rgba(0,0,0,0)');
-        sh.addColorStop(.46,'rgba(0,0,0,0)'); sh.addColorStop(.64,'rgba(0,0,0,.55)');
-        sh.addColorStop(.84,'rgba(0,0,0,.88)'); sh.addColorStop(1,'rgba(0,0,0,.96)');
-        g.fillStyle=sh; g.fillRect(0,0,W,H);
-      } else {
-        var lg=g.createLinearGradient(0,0,W,H);
-        lg.addColorStop(0,'rgba(10,26,18,1)'); lg.addColorStop(1,'rgba(4,9,7,1)');
+        /* 模糊背景：先缩到很小再放大，等效高斯模糊（不依赖 canvas filter） */
+        try{
+          var bw=48, bh=Math.max(1,Math.round(48*H/W));
+          var bc=document.createElement('canvas'); bc.width=bw; bc.height=bh;
+          var bg=bc.getContext('2d');
+          var k0=Math.max(bw/im.width,bh/im.height);
+          bg.drawImage(im,(bw-im.width*k0)/2,(bh-im.height*k0)/2,im.width*k0,im.height*k0);
+          g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high';
+          g.drawImage(bc,0,0,W,H);
+        }catch(e){}
+        g.fillStyle='rgba(4,10,7,.62)'; g.fillRect(0,0,W,H);
+        var lg=g.createLinearGradient(0,0,0,H);
+        lg.addColorStop(0,'rgba(6,16,11,.30)'); lg.addColorStop(.55,'rgba(4,10,7,.25)'); lg.addColorStop(1,'rgba(2,6,4,.82)');
         g.fillStyle=lg; g.fillRect(0,0,W,H);
+        var rg=g.createRadialGradient(W/2,H*.30,0,W/2,H*.30,W*.92);
+        rg.addColorStop(0,accA(.14)); rg.addColorStop(1,accA(0));
+        g.fillStyle=rg; g.fillRect(0,0,W,H);
+      } else {
+        var lg2=g.createLinearGradient(0,0,W,H);
+        lg2.addColorStop(0,'#0d2418'); lg2.addColorStop(1,'#040906');
+        g.fillStyle=lg2; g.fillRect(0,0,W,H);
       }
+      g.strokeStyle=accA(.18); g.lineWidth=2; g.strokeRect(36,36,W-72,H-72);
       g.textAlign='left'; g.textBaseline='alphabetic';
-      /* 顶部小标 */
-      g.fillStyle=accA(.95); g.font='600 34px '+FN;
-      g.fillText('超幸运 · 正在听', 72, 130);
-      /* 底部信息区：从下往上排 歌词 → 歌手 → 歌名 */
-      var footerY=H-66;
-      g.fillStyle='rgba(255,255,255,.52)'; g.font='400 28px '+FN;
-      try{ g.fillText(new Date().toLocaleDateString('zh-CN'),72,footerY); }catch(e){}
-      g.textAlign='right'; g.fillText('超幸运播放器',W-72,footerY); g.textAlign='left';
+      g.fillStyle=accA(.92); g.font='600 30px '+FN;
+      g.fillText('超幸运 · 正在听', 84, 112);
 
-      var bottom=H-136;
-      var blocks=[]; /* {lines, lh, font, color, gapAfter} */
+      /* 中间清晰封面方图 */
+      var cs=440, cx=(W-cs)/2, cy=200;
+      if(im&&im.width){
+        g.save(); roundRect(cx,cy,cs,cs,32); g.clip();
+        var k=Math.max(cs/im.width,cs/im.height), dw=im.width*k, dh=im.height*k;
+        g.drawImage(im,cx+(cs-dw)/2,cy+(cs-dh)/2,dw,dh); g.restore();
+        g.strokeStyle='rgba(255,255,255,.18)'; g.lineWidth=2; roundRect(cx,cy,cs,cs,32); g.stroke();
+      } else {
+        g.fillStyle='rgba(255,255,255,.08)'; roundRect(cx,cy,cs,cs,32); g.fill();
+        g.fillStyle='rgba(255,255,255,.5)'; g.font='400 34px '+FN; g.textAlign='center';
+        g.fillText('暂无封面', W/2, cy+cs/2+12); g.textAlign='left';
+      }
+
+      /* 歌名 / 歌手：居中 */
+      g.textAlign='center';
+      var titleLines=splitLines(nm||'未知歌曲','700 82px '+FN,W-200).slice(0,2);
+      g.font='700 82px '+FN; g.fillStyle='#ffffff';
+      try{ g.shadowColor='rgba(0,0,0,.55)'; g.shadowBlur=24; }catch(e){}
+      var ty=cy+cs+112;
+      titleLines.forEach(function(ln){ g.fillText(ln,W/2,ty); ty+=96; });
+      try{ g.shadowBlur=0; }catch(e){}
+      if(ar){ g.font='400 40px '+FN; g.fillStyle='rgba(255,255,255,.72)'; g.fillText(ar,W/2,ty-8); ty+=40; }
+
+      /* 歌词 4 行：首行强调色，其余白 */
+      var ly=ty+50;
       lyr.forEach(function(t,i){
-        var f=(i===0?'700 60px ':'500 48px ')+FN;
-        var w=splitLines(t,f,W-144).slice(0,2);
-        blocks.push({lines:w, lh:i===0?82:68, font:f, color:i===0?accA(1):'rgba(255,255,255,.86)'});
+        var f=(i===0?'700 58px ':'500 48px ')+FN;
+        var lines=splitLines(t,f,W-200).slice(0,2);
+        g.font=f; g.fillStyle=i===0?accA(1):'rgba(255,255,255,.86)';
+        if(i===0){ try{ g.shadowColor=accA(.5); g.shadowBlur=22; }catch(e){} }
+        lines.forEach(function(ln){ g.fillText(ln,W/2,ly); ly+=(i===0?80:68); });
+        try{ g.shadowBlur=0; }catch(e){}
+        ly+=14;
       });
-      var lyrH=0;
-      blocks.forEach(function(b,i){ lyrH+=b.lines.length*b.lh; if(i<blocks.length-1) lyrH+=14; });
-      var y=bottom-lyrH;
-      blocks.forEach(function(b,i){
-        g.font=b.font; g.fillStyle=b.color;
-        if(i===0){ try{ g.shadowColor=accA(.45); g.shadowBlur=26; }catch(e){} }
-        b.lines.forEach(function(ln){ g.fillText(ln,72,y+b.lh*0.78); y+=b.lh; });
-        try{ g.shadowColor='transparent'; g.shadowBlur=0; }catch(e){}
-        if(i<blocks.length-1) y+=14;
-      });
-      var topLy=y-lyrH; /* == bottom-lyrH */
-      /* 歌手 */
-      var arY=topLy-36;
-      if(ar){ g.font='400 42px '+FN; g.fillStyle='rgba(255,255,255,.74)'; g.fillText(ar,72,arY); arY-=56; }
-      /* 歌名（最多两行） */
-      var titleLines=splitLines(nm||'未知歌曲','700 86px '+FN,W-144).slice(0,2);
-      var tf='700 86px '+FN; g.font=tf; g.fillStyle='#ffffff';
-      var ty=arY-4;
-      for(var ti=titleLines.length-1;ti>=0;ti--){ g.fillText(titleLines[ti],72,ty); ty-=100; }
+
+      /* 底部：日期 + 水印 */
+      g.textAlign='left'; g.fillStyle='rgba(255,255,255,.50)'; g.font='400 26px '+FN;
+      try{ g.fillText(new Date().toLocaleDateString('zh-CN'),84,H-66); }catch(e){}
+      g.textAlign='right'; g.fillText('超幸运播放器',W-84,H-66); g.textAlign='left';
       return c.toDataURL('image/png');
     });
   }
