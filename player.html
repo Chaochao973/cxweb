@@ -140,8 +140,8 @@ function renderView(){ if(typeof renderAll==='function') renderAll(); }
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.84';
-  window.WEBVER = 'web2.9.84';
+  window.CXBUILT='web2.9.85';
+  window.WEBVER = 'web2.9.85';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -36002,6 +36002,10 @@ html:not(.theme-light) body #exAddSrc{background:#151b18!important;border-color:
 html.theme-light #exCats{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.06)}
 html.theme-light #exCats .ex-cat-t{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.08)}
 #webCatBtn{display:none!important}
+</style>
+<style id="fnNoAlbAi">
+/* web2.9.85：专辑页右上角 AI 助手（封面补全/检查播放源/找歌等）整套入口按要求删除 */
+#albAiBtn,#albAiSheet{display:none!important}
 </style>
 <style id="fnNoGreenDot">#webDot,#v3Locate,#v3LocateTip,#v3LocateLbl,#fnIdxBar{display:none!important}</style>
 </body>
