@@ -140,8 +140,8 @@ function renderView(){ if(typeof renderAll==='function') renderAll(); }
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.92';
-  window.WEBVER = 'web2.9.92';
+  window.CXBUILT='web2.9.93';
+  window.WEBVER = 'web2.9.93';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -13455,13 +13455,6 @@ function fxTools(){
     ['记住上次板块', '下次打开自动回到上次看的板块', 'memTab', 'clock', 0],
     ['固定启动板块', '每次打开都进同一个板块：'+fixTabTxt(), ()=>{ window.__cycleFixTab&&window.__cycleFixTab(); setTimeout(()=>fxRender(),60); }, 'pin'],
     ['导航栏/迷你条固定', '底部导航和迷你播放器一直固定常显，上滑下滑都不收起、不隐藏', 'pinBar', 'lock', 1],
-    ['$','工具'],
-    ['我的音源', '自定义音频直链 / 搜索接口，统一在这里添加和管理', ()=>{ try{ window.__cxCusSrc&&window.__cxCusSrc.open(); }catch(e){} }, 'link'],
-    ['视频模式', '本地视频 / 直链 / M3U8', ()=>{ fxTap('videoEntry'); }, 'play'],
-    ['链接播放', '粘贴音频直链直接放', ()=>{ fxTap('urlRow'); }, 'link'],
-    ['复制当前歌词', '把当前这首的歌词全文复制到剪贴板', ()=>{ try{ window.__copyLrc&&window.__copyLrc(); }catch(e){} }, 'pre'],
-    ['分享当前歌曲', '调系统分享面板，或复制「歌手 - 歌名」', ()=>{ try{ window.__shareSong&&window.__shareSong(); }catch(e){} }, 'link'],
-    ['添加到主屏幕', 'iPhone 用 Safari 添加，全屏打开', ()=>{ fxTap('pwaRow'); }, 'home'],
     ['$','数据'],
     ['清除播放记录', recTxt(), ()=>{ fxClose(); try{ window.__clearPlay&&window.__clearPlay(); }catch(e){} }, 'eraser'],
     ['清空本地音乐', '清掉本机导入的歌，释放手机存储', ()=>{ fxTap('locClearRow'); }, 'trash'],
@@ -13499,8 +13492,8 @@ function fxRender(){
   var all=fxTools();
   var DROP={'设置项统计':1,'添加到主屏幕':1,'记住播放进度':1,'使用教程':1};
   var COMMON=['睡眠定时','循环方式','播放速度','离线缓存','均衡器与音效','歌词字号','外观','启动即全屏','导航栏/迷你条固定'];
-  var MAP={'播放':'播放与音效','歌词':'歌词','手势':'手势与操作','进度条':'进度条与迷你条','动画':'外观与动画','外观':'外观与动画','导航':'导航','工具':'工具','数据':'数据与清理','高级':'高级','关于':'关于'};
-  var ORDER=['常用','播放与音效','歌词','手势与操作','外观与动画','进度条与迷你条','导航','工具','数据与清理','高级','关于'];
+  var MAP={'播放':'播放与音效','歌词':'歌词','手势':'手势与操作','进度条':'进度条与迷你条','动画':'外观与动画','外观':'外观与动画','导航':'导航','数据':'数据与清理','高级':'高级','关于':'关于'};
+  var ORDER=['常用','播放与音效','歌词','手势与操作','外观与动画','进度条与迷你条','导航','数据与清理','高级','关于'];
   var groups={}; ORDER.forEach(function(n){ groups[n]=[]; });
   var curOld='';
   all.forEach(function(t){
