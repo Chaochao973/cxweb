@@ -140,8 +140,8 @@ function renderView(){ if(typeof renderAll==='function') renderAll(); }
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.87';
-  window.WEBVER = 'web2.9.87';
+  window.CXBUILT='web2.9.88';
+  window.WEBVER = 'web2.9.88';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -6692,7 +6692,7 @@ html.theme-light:not(.theme-warm):not(.theme-warmnight) #listPage.albdetail .lro
 <div id="dirPage">
   <div class="dp-head"><button class="dp-back" id="dpBack" aria-label="返回">‹</button><b>导入</b><span class="dp-cnt" id="dpCnt"></span></div>
   <div class="dp-body" id="dpBody">
-    <div class="dp-sec">从手机导入</div>
+    <div class="dp-sec">导入 · 加到本机曲库</div>
     <button class="dp-card" id="dpFiles">
       <i class="dp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18V6.6l10-2v10.8"/><circle cx="6.4" cy="18" r="2.6"/><circle cx="16.4" cy="15.4" r="2.6"/></svg></i>
       <span class="dp-txt"><b>选择音乐文件</b><em>FLAC / ALAC / WAV / MP3，可一次多选</em></span><span class="dp-arrow">›</span>
@@ -6709,7 +6709,21 @@ html.theme-light:not(.theme-warm):not(.theme-warmnight) #listPage.albdetail .lro
       <i class="dp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9.6 14.4l4.8-4.8"/><path d="M7.2 16.8a3.9 3.9 0 010-5.5l2.2-2.2"/><path d="M16.8 7.2a3.9 3.9 0 010 5.5l-2.2 2.2"/></svg></i>
       <span class="dp-txt"><b>从链接导入</b><em>粘贴音频直链，下载存到本机</em></span><span class="dp-arrow">›</span>
     </button>
-    <div class="dp-sec">本机备份</div>
+    <div class="dp-linkbox" id="dpLinkBox">
+      <input id="dpUrl" type="url" inputmode="url" placeholder="https://… .mp3 / .flac / .m4a" autocomplete="off">
+      <div class="row"><button id="dpLinkGo">下载存到本机</button><button id="dpLinkPlay">只播放</button></div>
+      <div class="dp-live" id="dpLinkTip"></div>
+    </div>
+
+    <div class="dp-sec">下载到手机 · 歌曲 + 歌词 + 封面海报</div>
+    <button class="dp-card" id="dpDlAll">
+      <i class="dp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v9.6"/><path d="m8 9.5 4 4 4-4"/><path d="M4.5 20.5h15"/></svg></i>
+      <span class="dp-txt"><b>全站一键下载</b><em>曲库全部歌曲，每首带 .lrc 歌词 + .png 封面海报</em></span><span class="dp-arrow">›</span>
+    </button>
+    <button class="dp-card" id="dpDlAlbum">
+      <i class="dp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="6" rx="7" ry="2.4"/><path d="M5 6v11.6c0 1.3 3.1 2.4 7 2.4s7-1.1 7-2.4V6"/><path d="M5 12c0 1.3 3.1 2.4 7 2.4s7-1.1 7-2.4"/></svg></i>
+      <span class="dp-txt"><b>按专辑下载</b><em>选一张专辑整张下，歌曲 + 歌词 + 封面海报</em></span><span class="dp-arrow">›</span>
+    </button>
     <button class="dp-card" id="dpExportAudio">
       <i class="dp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10.4"/><path d="m7.5 9.9 4.5 4.5 4.5-4.5"/><path d="M4.5 17.5v2.6h15v-2.6"/></svg></i>
       <span class="dp-txt"><b>导出本机音乐</b><em>按原文件导出音频，整轨附 .cue 分轨单</em></span><span class="dp-arrow">›</span>
@@ -6718,21 +6732,62 @@ html.theme-light:not(.theme-warm):not(.theme-warmnight) #listPage.albdetail .lro
       <i class="dp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.4"/><path d="M7.6 8.5h8.8M7.6 12h8.8M7.6 15.5h5.2"/></svg></i>
       <span class="dp-txt"><b>导出曲库清单</b><em>歌名 / 歌手 / 音质 / 时长 / 歌词，JSON 备份</em></span><span class="dp-arrow">›</span>
     </button>
-    <div class="dp-linkbox" id="dpLinkBox">
-      <input id="dpUrl" type="url" inputmode="url" placeholder="https://… .mp3 / .flac / .m4a" autocomplete="off">
-      <div class="row"><button id="dpLinkGo">下载存到本机</button><button id="dpLinkPlay">只播放</button></div>
-      <div class="dp-live" id="dpLinkTip"></div>
-    </div>
+
+    <div class="dp-sec">本站备份与还原</div>
+    <button class="dp-card" id="dpBkFull">
+      <i class="dp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16.5V6"/><path d="m8 9.5 4-4 4 4"/><path d="M4.5 15v4.5h15V15"/></svg></i>
+      <span class="dp-txt"><b>一键全备份（含音频）</b><em>打包全部数据 + 本地歌曲 + 离线缓存；超 300MB 自动分卷存手机</em></span><span class="dp-arrow">›</span>
+    </button>
+    <button class="dp-card" id="dpBkFullR">
+      <i class="dp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.5V18"/><path d="m8 14.5 4 4 4-4"/><path d="M4.5 9V4.5h15V9"/></svg></i>
+      <span class="dp-txt"><b>一键全还原（含音频）</b><em>选回备份包（可多选），覆盖本机数据与本地歌曲</em></span><span class="dp-arrow">›</span>
+    </button>
+    <button class="dp-card" id="dpBkSnapSave">
+      <i class="dp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h14v15H5z"/><path d="M8.5 4.5v5h7v-5"/><path d="M8.5 15.5h7"/></svg></i>
+      <span class="dp-txt"><b>一键备份本版</b><em>设置 / 歌单 / 收藏存成快照，随时可回</em></span><span class="dp-arrow">›</span>
+    </button>
+    <button class="dp-card" id="dpBkSnapRestore">
+      <i class="dp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg></i>
+      <span class="dp-txt"><b>一键还原到快照</b><em>回到上一份本版快照（只含设置/歌单/收藏）</em></span><span class="dp-arrow">›</span>
+    </button>
+    <button class="dp-card" id="dpBkSnapFile">
+      <i class="dp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10.4"/><path d="m7.5 9.9 4.5 4.5 4.5-4.5"/><path d="M4.5 17.5v2.6h15v-2.6"/></svg></i>
+      <span class="dp-txt"><b>快照存成文件</b><em>把当前快照导出成 json，存到手机文件 / 网盘</em></span><span class="dp-arrow">›</span>
+    </button>
+    <button class="dp-card" id="dpBkData">
+      <i class="dp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M8 10h8M8 14h5"/></svg></i>
+      <span class="dp-txt"><b>备份数据</b><em>歌单 / 收藏 / 歌词 / 记录打包带走</em></span><span class="dp-arrow">›</span>
+    </button>
+    <button class="dp-card" id="dpBkDataR">
+      <i class="dp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M8 12h8M12 8.5v7"/></svg></i>
+      <span class="dp-txt"><b>还原数据</b><em>从备份文件或文本恢复</em></span><span class="dp-arrow">›</span>
+    </button>
+    <button class="dp-card" id="dpBkCfgOut">
+      <i class="dp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.6M12 17.9v2.6M3.5 12h2.6M17.9 12h2.6"/></svg></i>
+      <span class="dp-txt"><b>导出设置文件</b><em>只导出设置项（不含歌单 / 本地歌），换机搬设置用</em></span><span class="dp-arrow">›</span>
+    </button>
+    <button class="dp-card" id="dpBkCfgIn">
+      <i class="dp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.6M12 17.9v2.6M3.5 12h2.6M17.9 12h2.6"/></svg></i>
+      <span class="dp-txt"><b>导入设置文件</b><em>选之前导出的设置 json，覆盖当前全部设置</em></span><span class="dp-arrow">›</span>
+    </button>
+    <button class="dp-card" id="dpBkLayOut">
+      <i class="dp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></i>
+      <span class="dp-txt"><b>备份布局</b><em>只打包布局：视图 / 主题 / 字号 / 导航顺序 / 板块显隐</em></span><span class="dp-arrow">›</span>
+    </button>
+    <button class="dp-card" id="dpBkLayIn">
+      <i class="dp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><path d="M14 17h6M17 14v6"/></svg></i>
+      <span class="dp-txt"><b>还原布局</b><em>只覆盖布局，歌单、收藏、播放记录都保留</em></span><span class="dp-arrow">›</span>
+    </button>
 
     <div class="dp-sec">本机已存</div>
     <div class="dp-stat"><b id="dpNum">0</b><span>首本地音乐 · <span id="dpSize">0 KB</span></span></div>
-    <button id="dpGoLocal" type="button" style="display:block;width:100%;margin:10px 0 12px;padding:13px 14px;border-radius:14px;border:1px solid rgba(52,232,120,.42);background:rgba(52,232,120,.14);color:#34e878;font-size:15px;font-weight:700;text-align:center">▶ 去「曲目 · 本地」查看并播放</button>
+    <button id="dpGoLocal" type="button" style="display:block;width:100%;margin:10px 0 12px;padding:13px 14px;border-radius:14px;border:1px solid rgba(52,232,120,.42);background:rgba(52,232,120,.14);color:#34e878;font-size:15px;font-weight:700;text-align:center">▶ 去「曲目 · 本地」看看</button>
     <div id="dpRecent"></div>
     <button class="dp-danger" id="dpClear">清空本机音乐</button>
     <div class="dp-note">
-      · iPhone 上点「选择文件」后，左上角可以切到「照片 / 文件」，选 iCloud 或「我的 iPhone」里的歌都可以。<br>
-      · 导入的文件存在浏览器本地（IndexedDB），清理浏览器数据会一起清掉，建议偶尔在 Safari 里「添加到主屏幕」当 App 用。<br>
-      · 一首 FLAC 大约 30MB，一次别超过 30 首，导入时别切走页面。
+      · 「下载到手机」每首会存 歌曲 + .lrc 歌词 + .png 封面海报，到「文件」App → 我的 iPhone → CXPlayer → Downloads 查收。<br>
+      · 「本站备份与还原」只动设置、歌单、收藏与本机曲库，不会动云端曲库。<br>
+      · 导入的文件存在本机，清理浏览器数据会一起清掉；导入时别切走页面。
     </div>
   </div>
 </div>
@@ -13409,20 +13464,7 @@ function fxTools(){
     ['分享当前歌曲', '调系统分享面板，或复制「歌手 - 歌名」', ()=>{ try{ window.__shareSong&&window.__shareSong(); }catch(e){} }, 'link'],
     ['在线资源', 'QQ · 酷狗 · 酷我 站内搜', ()=>{ fxClose(); fxTap('webRow'); }, 'globe'],
     ['添加到主屏幕', 'iPhone 用 Safari 添加，全屏打开', ()=>{ fxTap('pwaRow'); }, 'home'],
-    ['$','备份与还原'],
-    ['一键备份本版', snapTip('t'), ()=>{ try{ window.__cxSnap&&window.__cxSnap('save'); }catch(e){} }, 'up'],
-    ['一键还原到快照', snapTip('d'), ()=>{ try{ window.__cxSnap&&window.__cxSnap('restore'); }catch(e){} }, 'down'],
-    ['快照存成文件', '把「'+((function(){try{var o=window.__cxSnapMeta&&window.__cxSnapMeta();return o?(o.name||'未命名'):'快照';}catch(e){return '快照';}})())+'」导出成 json，存到手机文件 / 网盘', ()=>{ try{ window.__cxSnapFile&&window.__cxSnapFile(); }catch(e){} }, 'up'],
-    ['一键全备份（含音频）', '一个按钮打包全部数据 + 本地歌曲 + 离线缓存；超过 300MB 自动分卷，逐个存手机', ()=>{ try{ window.__cxFullBackup&&window.__cxFullBackup(); }catch(e){} }, 'up'],
-    ['一键全还原（含音频）', '选回那些包（可多选，多卷自动合并），覆盖本机数据与本地歌曲', ()=>{ try{ window.__cxFullRestore&&window.__cxFullRestore(); }catch(e){} }, 'down'],
-    ['备份数据', '歌单 / 收藏 / 歌词 / 记录打包带走', ()=>{ try{ window.__fnBak('out'); }catch(e){} }, 'up'],
-    ['还原数据', '从备份文件或文本恢复', ()=>{ try{ window.__fnBak('in'); }catch(e){} }, 'down'],
-    ['导出设置文件', '只导出设置项（不含歌单 / 本地歌），换机搬设置用', ()=>{ try{ window.__exportCfg&&window.__exportCfg(); }catch(e){} }, 'up'],
-    ['导入设置文件', '选之前导出的设置 json，覆盖当前全部设置', ()=>{ try{ window.__importCfg&&window.__importCfg(); }catch(e){} }, 'down'],
-    ['备份布局', '只打包布局：视图 / 主题 / 字号 / 导航顺序 / 板块显隐 / 手势动画', ()=>{ try{ window.__exportLay&&window.__exportLay(); }catch(e){} }, 'up'],
-    ['还原布局', '只覆盖布局，歌单、收藏、播放记录都保留', ()=>{ try{ window.__importLay&&window.__importLay(); }catch(e){} }, 'down'],
     ['$','数据'],
-    ['批量下载本站歌曲', '按链接逐首下到本机，可限数量 / 随时停，断网也能播', ()=>{ try{ window.__cxBulkDl&&window.__cxBulkDl(); }catch(e){} }, 'down'],
     ['清除播放记录', recTxt(), ()=>{ fxClose(); try{ window.__clearPlay&&window.__clearPlay(); }catch(e){} }, 'eraser'],
     ['清空本地音乐', '清掉本机导入的歌，释放手机存储', ()=>{ fxTap('locClearRow'); }, 'trash'],
     ['导出歌单 M3U', '把当前播放队列导出成 .m3u 文件', ()=>{ try{ window.__exportM3U&&window.__exportM3U(); }catch(e){} }, 'up'],
@@ -13459,8 +13501,8 @@ function fxRender(){
   var all=fxTools();
   var DROP={'设置项统计':1,'添加到主屏幕':1,'记住播放进度':1,'使用教程':1};
   var COMMON=['睡眠定时','循环方式','播放速度','离线缓存','均衡器与音效','歌词字号','外观','启动即全屏','导航栏/迷你条固定'];
-  var MAP={'播放':'播放与音效','歌词':'歌词','手势':'手势与操作','进度条':'进度条与迷你条','动画':'外观与动画','外观':'外观与动画','导航':'导航','工具':'工具','备份与还原':'备份与还原','数据':'数据与清理','高级':'高级','关于':'关于'};
-  var ORDER=['常用','播放与音效','歌词','手势与操作','外观与动画','进度条与迷你条','导航','工具','备份与还原','数据与清理','高级','关于'];
+  var MAP={'播放':'播放与音效','歌词':'歌词','手势':'手势与操作','进度条':'进度条与迷你条','动画':'外观与动画','外观':'外观与动画','导航':'导航','工具':'工具','数据':'数据与清理','高级':'高级','关于':'关于'};
+  var ORDER=['常用','播放与音效','歌词','手势与操作','外观与动画','进度条与迷你条','导航','工具','数据与清理','高级','关于'];
   var groups={}; ORDER.forEach(function(n){ groups[n]=[]; });
   var curOld='';
   all.forEach(function(t){
@@ -36006,6 +36048,170 @@ html.theme-light #exCats .ex-cat-t{background:rgba(0,0,0,.04);border-color:rgba(
 /* web2.9.86：视频板块按要求删除 */
 #videoPage{display:none!important}
 </style>
+<script id="cxSiteDlJs">
+/* web2.9.88：导入板块重做 —— 全站一键下载 / 按专辑下载（每首：歌曲 + 歌词 + 封面海报）+ 本站备份入口搬到这里 */
+(function(){
+  var $=function(id){ return document.getElementById(id); };
+  function toast(m){ try{ window.vToast&&vToast(m); }catch(e){} }
+  function doneMap(){ try{ return JSON.parse(localStorage.getItem('cx_dl_site_v1')||'{}')||{}; }catch(e){ return {}; } }
+  function saveDone(m){ try{ localStorage.setItem('cx_dl_site_v1',JSON.stringify(m)); }catch(e){} }
+  function keyOf(x){ try{ return (typeof dlName==='function')?dlName(x):((x.n||'')+'-'+(x.a||'')); }catch(e){ return x.n||''; } }
+  function isDone(x){ return !!doneMap()[keyOf(x)]; }
+  function songs(){ try{ return (typeof SONGS!=='undefined'&&SONGS)?SONGS.slice():[]; }catch(e){ return []; } }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function inShell(){ try{ return typeof cxInShell==='function'&&cxInShell(); }catch(e){ return false; } }
+
+  var state={run:false,stop:false,total:0,done:0,ok:0,fail:0,list:[]};
+
+  function panel(){
+    var v=$('cxSiteDl'); if(v) return v;
+    v=document.createElement('div'); v.id='cxSiteDl';
+    v.style.cssText='position:fixed;inset:0;z-index:2147483000;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);backdrop-filter:blur(6px)';
+    v.innerHTML='<div style="width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));background:#17181b;color:#eef1f4;border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -18px 50px rgba(0,0,0,.6);max-height:86vh;display:flex;flex-direction:column">'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">'+
+      '<div id="sdTitle" style="font:700 16px/1.2 -apple-system,sans-serif">全站一键下载</div>'+
+      '<button id="sdClose" style="border:0;background:rgba(255,255,255,.08);color:#cfd4d8;border-radius:10px;padding:6px 10px;font:600 12px/1">关闭</button></div>'+
+      '<div id="sdInfo" style="font:12px/1.7 -apple-system,sans-serif;opacity:.68;margin-bottom:10px"></div>'+
+      '<div id="sdPick" style="display:none;flex-direction:column;min-height:0;flex:1">'+
+        '<input id="sdQ" placeholder="搜专辑名 / 歌手" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font:13px/1.2 -apple-system,sans-serif;margin-bottom:8px">'+
+        '<div id="sdAlbums" style="overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0;max-height:46vh"></div>'+
+      '</div>'+
+      '<div id="sdRun" style="display:none">'+
+        '<div id="sdBar" style="height:6px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:8px"><div id="sdFill" style="height:100%;width:0%;background:#1ed760;transition:width .3s"></div></div>'+
+        '<div id="sdStat" style="font:12px/1.6 -apple-system,sans-serif;opacity:.8;margin-bottom:2px">进度 0/0</div>'+
+        '<div id="sdNow" style="font:12px/1.5 -apple-system,sans-serif;opacity:.75;height:18px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></div>'+
+        '<div id="sdLog" style="font:11px/1.5 -apple-system,sans-serif;opacity:.55;height:42px;overflow:hidden;margin:6px 0 10px"></div>'+
+        '<div style="display:flex;gap:10px">'+
+          '<button id="sdStart" style="flex:1;padding:13px;border-radius:12px;border:0;background:#1ed760!important;color:#04170d!important;font:700 14px/1 -apple-system,sans-serif">开始下载</button>'+
+          '<button id="sdStop" style="flex:1;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06)!important;color:#dfe3e6!important;font:600 14px/1 -apple-system,sans-serif">停止</button></div>'+
+      '</div>'+
+      '<div style="font:11px/1.6 -apple-system,sans-serif;opacity:.45;margin-top:10px">每首存 3 个文件：歌曲音频 + .lrc 歌词 + .png 封面海报，到「文件」App → 我的 iPhone → CXPlayer → Downloads 查收。下载时保持 App 在前台。</div>'+
+      '</div>';
+    document.body.appendChild(v);
+    v.addEventListener('click',function(e){ if(e.target===v) v.style.display='none'; });
+    $('sdClose').onclick=function(){ v.style.display='none'; };
+    $('sdStart').onclick=function(){ run(); };
+    $('sdStop').onclick=function(){ state.stop=true; toast('已停止'); paint(); };
+    return v;
+  }
+  function paint(){
+    var v=$('cxSiteDl'); if(!v) return;
+    var q=state.total||0, d=state.done||0;
+    $('sdFill').style.width=(q?Math.min(100,Math.round(d*100/q)):0)+'%';
+    $('sdStat').textContent='进度 '+d+'/'+q+' · 成功 '+state.ok+' · 失败 '+state.fail;
+  }
+  function log(s){
+    var el=$('sdLog'); if(!el) return;
+    el.innerHTML='<div>'+esc(s)+'</div>'+el.innerHTML;
+    el.innerHTML=el.innerHTML.split('</div>').slice(0,3).join('</div>')+'</div>';
+    $('sdNow').textContent=s;
+  }
+  function albums(){
+    var m={}, arr=[];
+    songs().forEach(function(x){
+      var al=String(x.al||'未知专辑').trim(); if(!m[al]){ m[al]={name:al, artist:x.a||'', items:[], c:x.c||''}; arr.push(m[al]); }
+      m[al].items.push(x);
+    });
+    return arr;
+  }
+  function renderAlbums(q){
+    var box=$('sdAlbums'); q=String(q||'').trim().toLowerCase();
+    var list=albums().filter(function(a){ if(!q) return true; return (a.name+' '+a.artist).toLowerCase().indexOf(q)>=0; });
+    list.sort(function(a,b){ return b.items.length-a.items.length; });
+    box.innerHTML=list.length? list.map(function(a){
+      var dn=a.items.filter(isDone).length;
+      return '<button type="button" data-n="'+encodeURIComponent(a.name)+'" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 4px;border:0;border-bottom:1px solid rgba(255,255,255,.07);background:none;color:#eef1f4;text-align:left;font:14px/1.3 -apple-system,sans-serif;box-sizing:border-box">'+
+        '<span style="overflow:hidden;min-width:0"><b style="display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(a.name)+'</b>'+
+        '<i style="font-style:normal;font-size:11px;opacity:.55">'+esc(a.artist)+' · '+a.items.length+' 首'+(dn?(' · 已下 '+dn):'')+'</i></span>'+
+        '<span style="color:#1ed760;font-size:12px;flex:none">下载 ›</span></button>';
+    }).join('') : '<div style="padding:16px;text-align:center;opacity:.6;font-size:13px">没有匹配的专辑</div>';
+    box.querySelectorAll('button[data-n]').forEach(function(b){
+      b.onclick=function(){
+        var name=decodeURIComponent(b.dataset.n);
+        var a=albums().filter(function(z){ return z.name===name; })[0];
+        if(a) startWith(a.items, a.name);
+      };
+    });
+  }
+  function startWith(list, title){
+    panel();
+    $('sdPick').style.display='none';
+    $('sdRun').style.display='block';
+    $('sdTitle').textContent=title?('下载专辑 · '+title):'全站一键下载';
+    state.list=list||[]; state.stop=false; state.run=false;
+    var d=state.list.filter(isDone).length;
+    state.total=state.list.length; state.done=0; state.ok=0; state.fail=0;
+    $('sdInfo').textContent='共 '+state.list.length+' 首'+(d?('，其中 '+d+' 首已下过会自动跳过'):'')+' · 歌曲 + 歌词 + 封面海报';
+    paint();
+  }
+  function one(x){
+    if(inShell() && typeof cxShellSave==='function'){
+      var name=(typeof dlName==='function')?dlName(x):((x.n||'歌曲')+'-'+(x.a||''));
+      var ext=(typeof dlExt==='function')?dlExt(x.u,x):'mp3';
+      cxShellSave({type:'saveFile',kind:'audio',name:name,artist:(x.a||''),url:x.u,ext:ext});
+      var lrc=(typeof cxLrcTextOf==='function')?cxLrcTextOf(x):'';
+      if(lrc) cxShellSave({type:'saveFile',kind:'lyric',name:name,text:lrc});
+      if(typeof cxPosterToShell==='function') cxPosterToShell(x,name);
+      return true;
+    }
+    if(typeof dlPack==='function'){ dlPack(x); return true; }
+    throw new Error('当前环境不支持');
+  }
+  async function run(){
+    if(state.run) return;
+    var list=state.list.filter(function(x){ return x && x.u && !isDone(x); });
+    if(!list.length){ toast('都已下载过，没有需要下载的'); return; }
+    state.run=true; state.stop=false; state.done=0; state.ok=0; state.fail=0; state.total=list.length;
+    var dm=doneMap();
+    for(var i=0;i<list.length;i++){
+      if(state.stop) break;
+      var x=list[i];
+      try{
+        one(x);
+        dm[keyOf(x)]=Date.now(); saveDone(dm);
+        state.ok++; log('✔ '+keyOf(x)+'（歌曲+歌词+海报）');
+      }catch(e){ state.fail++; log('✕ '+keyOf(x)+' · '+((e&&e.message)||'失败')); }
+      state.done++; paint();
+      await new Promise(function(r){ setTimeout(r, inShell()?700:1600); });
+    }
+    state.run=false;
+    paint();
+    toast('下载结束：已发 '+state.ok+' 首，失败 '+state.fail+' 首');
+  }
+  window.__cxSiteDlOpen=function(mode){
+    var v=panel(); v.style.display='flex';
+    if(mode==='album'){
+      $('sdTitle').textContent='按专辑下载';
+      $('sdInfo').textContent='选一张专辑，整张下载：歌曲 + 歌词 + 封面海报';
+      $('sdPick').style.display='flex'; $('sdRun').style.display='none';
+      renderAlbums('');
+      $('sdQ').oninput=function(){ renderAlbums(this.value); };
+    } else {
+      startWith(songs(), '');
+    }
+  };
+  function bind(){
+    var a=$('dpDlAll'); if(a&&!a.__b){ a.__b=1; a.onclick=function(){ try{ window.__cxSiteDlOpen('all'); }catch(e){} }; }
+    var b=$('dpDlAlbum'); if(b&&!b.__b){ b.__b=1; b.onclick=function(){ try{ window.__cxSiteDlOpen('album'); }catch(e){} }; }
+    var bk={
+      dpBkFull:function(){ window.__cxFullBackup&&window.__cxFullBackup(); },
+      dpBkFullR:function(){ window.__cxFullRestore&&window.__cxFullRestore(); },
+      dpBkSnapSave:function(){ window.__cxSnap&&window.__cxSnap('save'); },
+      dpBkSnapRestore:function(){ window.__cxSnap&&window.__cxSnap('restore'); },
+      dpBkSnapFile:function(){ window.__cxSnapFile&&window.__cxSnapFile(); },
+      dpBkData:function(){ window.__fnBak&&window.__fnBak('out'); },
+      dpBkDataR:function(){ window.__fnBak&&window.__fnBak('in'); },
+      dpBkCfgOut:function(){ window.__exportCfg&&window.__exportCfg(); },
+      dpBkCfgIn:function(){ window.__importCfg&&window.__importCfg(); },
+      dpBkLayOut:function(){ window.__exportLay&&window.__exportLay(); },
+      dpBkLayIn:function(){ window.__importLay&&window.__importLay(); }
+    };
+    Object.keys(bk).forEach(function(id){ var el=$(id); if(el&&!el.__b){ el.__b=1; el.onclick=function(){ try{ bk[id](); }catch(e){} }; } });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bind); else bind();
+  setTimeout(bind,1200); setTimeout(bind,3500);
+})();
+</script>
 <style id="fnNoGreenDot">#webDot,#v3Locate,#v3LocateTip,#v3LocateLbl,#fnIdxBar{display:none!important}</style>
 </body>
 </html>
