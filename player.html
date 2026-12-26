@@ -140,8 +140,8 @@ function renderView(){ if(typeof renderAll==='function') renderAll(); }
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.85';
-  window.WEBVER = 'web2.9.85';
+  window.CXBUILT='web2.9.86';
+  window.WEBVER = 'web2.9.86';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -17007,7 +17007,6 @@ initSheetDrag();
   <button data-k="pl"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2.8" y="5.4" width="11.6" height="2.6" rx="1.3"/><rect x="2.8" y="10.2" width="11.6" height="2.6" rx="1.3"/><rect x="2.8" y="15" width="7.8" height="2.6" rx="1.3"/><circle cx="17.4" cy="16.3" r="2.7"/><rect x="18.6" y="7.6" width="2.2" height="8.7" rx="1.1"/></svg><span>歌单</span></button>
   <button data-k="dir"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4.8" width="9" height="5.6" rx="1.9"/><rect x="3" y="8" width="18" height="11.4" rx="2.7"/></svg><span>文件夹</span></button>
   <button data-k="alb"><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="5.8" rx="7.6" ry="2.6"/><rect x="4.4" y="5.8" width="15.2" height="11.6"/><path d="M4.4 17.4a7.6 2.6 0 0 0 15.2 0z"/><ellipse cx="12" cy="5.8" rx="7.6" ry="2.6" fill="none" stroke="rgba(0,0,0,.20)" stroke-width=".9"/><ellipse cx="12" cy="11" rx="7.6" ry="2.6" fill="none" stroke="rgba(0,0,0,.12)" stroke-width=".9"/></svg><span>专辑</span></button>
-  <button data-k="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="5.4" width="13" height="13.2" rx="2.6"/><path d="M15.6 9.2l5.2-2.8v11.2l-5.2-2.8"/></svg><span>视频</span></button>
   <button data-k="more"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2.8" y="2.8" width="7.8" height="7.8" rx="2"/><rect x="13.4" y="2.8" width="7.8" height="7.8" rx="2"/><rect x="2.8" y="13.4" width="7.8" height="7.8" rx="2"/><rect x="13.4" y="13.4" width="7.8" height="7.8" rx="2"/></svg><span>更多</span></button>
 </div>
 
@@ -36006,6 +36005,10 @@ html.theme-light #exCats .ex-cat-t{background:rgba(0,0,0,.04);border-color:rgba(
 <style id="fnNoAlbAi">
 /* web2.9.85：专辑页右上角 AI 助手（封面补全/检查播放源/找歌等）整套入口按要求删除 */
 #albAiBtn,#albAiSheet{display:none!important}
+</style>
+<style id="fnNoVideo">
+/* web2.9.86：视频板块按要求删除 */
+#videoPage{display:none!important}
 </style>
 <style id="fnNoGreenDot">#webDot,#v3Locate,#v3LocateTip,#v3LocateLbl,#fnIdxBar{display:none!important}</style>
 </body>
