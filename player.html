@@ -140,8 +140,8 @@ function renderView(){ if(typeof renderAll==='function') renderAll(); }
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.94';
-  window.WEBVER = 'web2.9.94';
+  window.CXBUILT='web2.9.95';
+  window.WEBVER = 'web2.9.95';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -12113,7 +12113,8 @@ function syncLandStage(){ try{ const st=$('#stage'); if(!st) return;
     if(w&&h) land = w>h;
   }catch(e){}
   if(!land){ try{ land = !!(window.matchMedia&&matchMedia('(orientation:landscape)').matches); }catch(e){} }
-  /* 用户关掉横屏模式：一律当竖屏 */
+  /* web2.9.95：只有播放页(stage 打开)才允许横屏，其它板块一律锁竖屏 */
+  if(land){ try{ if(!st.classList.contains('on')) land=false; }catch(e){} }
   if(land){ try{ if(typeof ADV!=='undefined' && ADV.noLand) land=false; }catch(e){} }
   /* 探索板块：一律不进横屏模式（横屏改版在这块最容易把页面拖崩，宁可横屏保持竖屏排版） */
   if(land){
@@ -13533,7 +13534,7 @@ function fxTools(){
     ['交叉淡化时长', '切歌淡出淡入，0 为关闭', 'adv_cross', 'prog'],
     ['显示播放次数', '曲目行内显示本地累计播放次数', 'adv:showCount', 'pre'],
     ['探索无图模式', '探索页与在线播放页不加载图片，省内存、转屏更稳', 'adv:noImgWeb', 'shield'],
-    ['横屏模式', '关掉后怎么转屏都保持竖屏排版（转屏容易崩时用这个）', 'adv:noLand', 'lock'],
+    ['播放页横屏', '只有播放页允许横屏；关掉后播放页也锁竖屏。其它板块一律锁死竖屏', 'adv:noLand', 'lock'],
     ['显示曲目时长', '曲目行显示每首歌时长', 'adv:showDur', 'clock'],
     ['滚动最小化标签栏', '列表下滑收起底部标签栏，上滑恢复', 'adv:collapseBar', 'lock'],
     ['列表回弹', '开启后拖到列表边缘允许橡皮筋弹回；关闭则固定不回弹', 'adv:bounce', 'bounce'],
@@ -13931,7 +13932,7 @@ const ADV_KEY='cx_adv_v1';
 /* 修复：canvas 不认 CSS 变量，取真实强调色 rgb */
 function accRGB(){ try{ var v=getComputedStyle(document.documentElement).getPropertyValue('--acc-rgb')||getComputedStyle(document.body).getPropertyValue('--acc-rgb'); v=(v||'').trim(); if(/^[0-9]+\s*,\s*[0-9]+\s*,\s*[0-9]+$/.test(v)) return v; }catch(e){} return '62,224,111'; }
 function accA(a){ return 'rgba('+accRGB()+','+a+')'; }
-const ADV_DEFAULTS={haptic:true,fadeIn:true,cross:0,showCount:false,showDur:true,collapseBar:false,allowDup:false,plDup:false,importToPl:false,noImgWeb:true,noLand:true,bounce:false};
+const ADV_DEFAULTS={haptic:true,fadeIn:true,cross:0,showCount:false,showDur:true,collapseBar:false,allowDup:false,plDup:false,importToPl:false,noImgWeb:true,noLand:false,bounce:false};
 let ADV=(function(){ try{ const o=JSON.parse(localStorage.getItem(ADV_KEY)||'{}'); return Object.assign({},ADV_DEFAULTS,o); }catch(e){ return Object.assign({},ADV_DEFAULTS); } })();
 function advSave(){ try{ localStorage.setItem(ADV_KEY,JSON.stringify(ADV)); }catch(e){} }
 function advKeyOf(x){ return ((x&&x.u)||'')+'|'+((x&&x.a)||'')+'|'+((x&&x.n)||''); }
@@ -36316,6 +36317,118 @@ window.__cxPlayCatDirect=async function(cat){
   finally{ window.__cxCatBusy=0; }
 };
 </script></script>
+<style id="cxOrientCss">
+/* web2.9.95：非播放页时设备被转成横屏 → 网页兜底把整页按竖屏尺寸旋转 90° 呈现，像系统锁了竖屏 */
+html.cx-force-portrait{position:fixed!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;min-height:0!important;height:auto!important;overflow:hidden!important;background:#000!important}
+html.cx-force-portrait body{position:fixed!important;left:0!important;top:0!important;min-height:0!important;overflow:hidden!important;transform-origin:0 0!important}
+</style>
+<script id="cxOrientLockJs">
+(function(){
+  if(window.__cxOrientInit) return; window.__cxOrientInit=1;
+  /* 迁移：老默认把「横屏」全局关了，改为默认允许（仅播放页） */
+  try{
+    if(!localStorage.getItem('cx_orient_mig95')){
+      if(typeof ADV!=='undefined'){ ADV.noLand=false; try{ advSave&&advSave(); }catch(e){} }
+      try{ document.body.classList.remove('cx-noland'); }catch(e){}
+      localStorage.setItem('cx_orient_mig95','1');
+    }
+  }catch(e){}
+
+  var LAND=[];   /* {r, orig} 所有 orientation:landscape 的媒体规则，非播放页时临时改成 not all */
+  function collect(){
+    var out=[];
+    function walk(rs){
+      if(!rs) return;
+      for(var j=0;j<rs.length;j++){
+        var r=rs[j];
+        try{
+          var mt=(r.media && typeof r.media.mediaText==='string') ? r.media.mediaText : '';
+          if(mt && /orientation\s*:\s*landscape/i.test(mt) && r.media && typeof r.media.mediaText==='string' && typeof r.cssRules==='object'){
+            out.push({r:r, orig:mt});
+          }
+          if(r.cssRules && r.cssRules.length) walk(r.cssRules);
+        }catch(e){}
+      }
+    }
+    try{
+      for(var i=0;i<document.styleSheets.length;i++){
+        var sh=document.styleSheets[i];
+        if(sh.id==='cxOrientCss') continue;
+        try{ walk(sh.cssRules); }catch(e){}
+      }
+    }catch(e){}
+    return out;
+  }
+  function setLandCss(on){
+    if(!LAND.length) LAND=collect();
+    LAND.forEach(function(o){
+      try{ var t=on?o.orig:'not all'; if(o.r.media.mediaText!==t) o.r.media.mediaText=t; }catch(e){}
+    });
+  }
+  function isLand(){ try{ var w=window.innerWidth||0,h=window.innerHeight||0; return w>h+10; }catch(e){ return false; } }
+  function stageOn(){ var st=document.getElementById('stage'); return !!(st && st.classList.contains('on')); }
+  function allowPlayingLand(){ try{ if(typeof ADV!=='undefined' && ADV.noLand) return false; }catch(e){} return stageOn(); }
+  function angleDeg(){
+    var a=0;
+    try{ if(screen.orientation && typeof screen.orientation.angle==='number') a=screen.orientation.angle; else a=(typeof window.orientation==='number')?window.orientation:0; }catch(e){ a=(typeof window.orientation==='number')?window.orientation:0; }
+    a=((a%360)+360)%360; return a;
+  }
+  var lastMsg='', busy=false;
+  function sendOrient(msg){
+    try{
+      if(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.cxBridge){
+        if(lastMsg!==msg){ lastMsg=msg; window.webkit.messageHandlers.cxBridge.postMessage({type:'orient', msg:msg}); }
+      }
+    }catch(e){}
+  }
+  function apply(){
+    if(busy) return; busy=true;
+    try{
+      var land=isLand(), playing=stageOn(), allow=allowPlayingLand();
+      var wantLandLayout = land && allow;         /* 只有播放页+横屏才走横屏排版 */
+      var forcePortrait = land && !allow;         /* 其它所有情况：锁竖屏（网页兜底） */
+      setLandCss(wantLandLayout);
+      var html=document.documentElement, bd=document.body, st=document.getElementById('stage');
+      var nativeOk = !!window.__cxOrientOk;       /* 新版壳会真正锁系统方向 */
+      if(forcePortrait && !nativeOk){
+        var vw=window.innerWidth||0, vh=window.innerHeight||0;
+        var ang=angleDeg();
+        html.classList.add('cx-force-portrait');
+        html.style.width=vh+'px'; html.style.height=vw+'px';
+        bd.style.width=vh+'px'; bd.style.height=vw+'px';
+        if(ang===90) bd.style.transform='rotate(-90deg) translateX(-100%)';
+        else bd.style.transform='rotate(90deg) translateY(-100%)';
+      } else if(html.classList.contains('cx-force-portrait') || bd.style.transform){
+        html.classList.remove('cx-force-portrait');
+        html.style.removeProperty('width'); html.style.removeProperty('height');
+        bd.style.removeProperty('width'); bd.style.removeProperty('height');
+        bd.style.removeProperty('transform');
+      }
+      if(!wantLandLayout){
+        try{ document.body.classList.remove('clu-land'); if(st) st.classList.remove('land-stage'); }catch(e){}
+      } else {
+        try{ if(typeof syncLandStage==='function') syncLandStage(); }catch(e){}
+      }
+      /* 通知原生：播放页允许横屏 → landscape(全向)；其余一律 portrait 锁死 */
+      sendOrient(allow && land ? 'landscape' : (allow ? 'landscape' : 'portrait'));
+      /* 若当前竖屏但播放页已开，也要告诉原生「允许横屏」以便用户转动时能横过来 */
+      if(!land && allow) sendOrient('landscape');
+    }catch(e){}
+    busy=false;
+  }
+  window.__cxOrientApply=apply;
+  function boot(){ LAND=collect(); apply(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+  setTimeout(boot,300); setTimeout(boot,1200); setTimeout(function(){ LAND=collect(); apply(); },2500);
+  window.addEventListener('resize',apply);
+  window.addEventListener('orientationchange',function(){ setTimeout(apply,60); setTimeout(apply,300); });
+  try{ if(window.visualViewport) window.visualViewport.addEventListener('resize',apply); }catch(e){}
+  try{ document.addEventListener('click',function(){ setTimeout(apply,60); setTimeout(apply,520); },true); }catch(e){}
+  setInterval(apply,400);
+  /* 立刻告诉原生：启动时锁竖屏 */
+  try{ window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.cxBridge && window.webkit.messageHandlers.cxBridge.postMessage({type:'orient', msg:'portrait'}); lastMsg='portrait'; }catch(e){}
+})();
+</script>
 <style id="fnNoGreenDot">#webDot,#v3Locate,#v3LocateTip,#v3LocateLbl,#fnIdxBar{display:none!important}</style>
 </body>
 </html>
