@@ -140,8 +140,8 @@ function renderView(){ if(typeof renderAll==='function') renderAll(); }
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.95';
-  window.WEBVER = 'web2.9.95';
+  window.CXBUILT='web2.9.96';
+  window.WEBVER = 'web2.9.96';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -26827,131 +26827,6 @@ html.theme-light #stQuick .qk-toggle::after{border-color:rgba(30,36,42,.5)}
       };
       box.appendChild(b); return b;
     }
-    row('song','搜索歌曲',function(){
-      var kw='';
-      try{ var x=(typeof list!=='undefined'&&typeof cur!=='undefined')?list[cur]:null; if(x&&x.n) kw=String(x.n); }catch(e){}
-      try{ if(document.getElementById('stage').classList.contains('on')&&typeof showStage==='function') showStage(false); }catch(e){}
-      try{ if(typeof openAll==='function') openAll(); }catch(e){}
-      setTimeout(function(){
-        try{
-          if(typeof showWebView==='function') showWebView(true);
-          var wr=document.getElementById('webWrap');
-          if(wr && !wr.classList.contains('qopen')){ var sb=document.getElementById('webSearchBtn'); if(sb) sb.click(); else wr.classList.add('qopen'); }
-          var wq=q('#webQ'); if(wq){ wq.value=kw||''; wq.focus(); }
-        }catch(e){}
-        try{ vToast('输入歌名，点「搜」'); }catch(_){ }
-      },230);
-    });
-    row('cover','换封面 / 海报',function(){
-      var x=(typeof list!=='undefined'&&typeof cur!=='undefined')?list[cur]:null;
-      if(!x){ try{ vToast('先播一首歌'); }catch(_){ } return; }
-      var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
-      inp.onchange=function(){
-        var f=inp.files&&inp.files[0]; if(!f) return;
-        var rd=new FileReader();
-        rd.onload=function(){
-          var img=new Image();
-          img.onload=function(){
-            var S=560, cvs=document.createElement('canvas'); cvs.width=S; cvs.height=S;
-            var g=cvs.getContext('2d'); var sd=Math.min(img.width,img.height);
-            g.drawImage(img,(img.width-sd)/2,(img.height-sd)/2,sd,sd,0,0,S,S);
-            var url=''; try{ url=cvs.toDataURL('image/jpeg',0.8); }catch(e){}
-            if(!url){ try{ vToast('这张图读不出来，换一张'); }catch(_){ } return; }
-            if(typeof covPut!=='function'||typeof editMap!=='function'){ try{ vToast('封面存储不可用'); }catch(_){ } return; }
-            var ref=''; try{ ref=covPut(url); }catch(e){}
-            if(!ref){ try{ vToast('本地空间不足，封面没存下'); }catch(_){ } return; }
-            try{ var m=editMap(); var k=songKeyOf(x); var o=m[k]||{}; o.c=ref; m[k]=o; editWrite(m); }catch(e){}
-            try{ if(typeof applyEdits==='function') applyEdits(); }catch(e){}
-            try{ x.c=(typeof covResolve==='function')?covResolve(ref):url; }catch(e){}
-            try{ if(typeof renderAll==='function') renderAll(); }catch(e){}
-            try{ var ci=document.getElementById('cover'); if(ci) ci.src=url; }catch(e){}
-            try{ if(typeof editRepaint==='function') editRepaint(); }catch(e){}
-            try{ if(typeof v3Refresh==='function') v3Refresh(); }catch(e){}
-            try{ vToast('封面已经换成你选的图了'); }catch(_){ }
-          };
-          img.onerror=function(){ try{ vToast('这张图打不开'); }catch(_){ } };
-          img.src=rd.result;
-        };
-        rd.readAsDataURL(f);
-      };
-      inp.click();
-    });
-    row('netcover','在线补真实封面',function(){
-      var x=(typeof list!=='undefined'&&typeof cur!=='undefined')?list[cur]:null;
-      if(!x){ try{ vToast('先播一首歌'); }catch(_){ } return; }
-      if(typeof window.__oneCover!=='function'){ try{ vToast('封面引擎还没就绪，稍后再试'); }catch(_){ } return; }
-      try{ vToast('正在在线搜封面…'); }catch(_){ }
-      window.__oneCover(x).then(function(u){
-        if(!u){ try{ vToast('没搜到这首的封面'); }catch(_){ } return; }
-        try{
-          if(typeof covPut==='function'&&typeof editMap==='function'&&typeof songKeyOf==='function'){
-            var ref=covPut(u);
-            var m=editMap(), k=songKeyOf(x), o=m[k]||{}; o.c=ref; m[k]=o; editWrite(m);
-            if(typeof applyEdits==='function') applyEdits();
-            x.c=(typeof covResolve==='function')?covResolve(ref):u;
-          } else { x.c=u; }
-          try{ if(window.__metaSet) window.__metaSet(x,{c:u}); }catch(e){}
-          try{ if(typeof renderAll==='function') renderAll(); }catch(e){}
-          try{ if(typeof editRepaint==='function') editRepaint(); }catch(e){}
-          try{ if(window.__refreshCoverNow) window.__refreshCoverNow(); }catch(e){}
-          try{ if(window.__syncStream) window.__syncStream(); }catch(e){}
-          try{ if(window.__v3MiniSync) window.__v3MiniSync(); }catch(e){}
-          try{ if(window.__refreshFc) window.__refreshFc(); }catch(e){}
-          try{ if(window.__albCoverApply) window.__albCoverApply(); }catch(e){}
-          var ci=document.getElementById('cover'); if(ci) ci.src=u;
-          try{ vToast('封面已补上：'+(x.n||'')); }catch(_){ }
-        }catch(e){ try{ vToast('封面保存失败了'); }catch(_){ } }
-      }).catch(function(){ try{ vToast('搜封面出错了，稍后再试'); }catch(_){ } });
-    });
-    row('ai','AI 生成封面',function(){
-      var x=(typeof list!=='undefined'&&typeof cur!=='undefined')?list[cur]:null;
-      if(!x){ try{ vToast('先播一首歌'); }catch(_){ } return; }
-      if(typeof window.__aiCover==='function') window.__aiCover(x);
-    });
-    row('poster','全屏海报',function(){
-      try{ if(window.__posterFs) window.__posterFs(); }catch(e){}
-      try{
-        if(document.body.classList.contains('stage-on')&&typeof showStage==='function') showStage(false);
-        var _st=document.getElementById('stage'); if(_st) _st.classList.remove('on','lrc','closing');
-        document.body.classList.remove('stage-on');
-      }catch(e){}
-      setTimeout(function(){ try{ if(window.__fnPoster) window.__fnPoster.open(); }catch(e){} },120);
-    });
-    row('coverfs','封面播放',function(){
-      try{ if(window.__fnPoster) window.__fnPoster.open(); }catch(e){}
-    });
-    row('ai','没声音？重置音效',function(){
-      try{ localStorage.setItem('cx_hq_v1','1'); }catch(e){}
-      try{ eq.on=false; if(typeof saveEq==='function') saveEq(); }catch(e){}
-      try{ window.__eqUserOn=false; }catch(e){}
-      try{ vToast('已恢复原声输出，正在重载…'); }catch(e){}
-      setTimeout(function(){ location.reload(); },600);
-    });
-    row('imp','封面存到本站同名歌',function(){
-      var w=null; try{ w=window.__curWebSong||null; }catch(e){}
-      var cover=(w&&w.c)||'';
-      if(!cover){ try{ var c0=(typeof list!=='undefined'&&typeof cur!=='undefined')?list[cur]:null; cover=(c0&&c0.c)||''; }catch(e){} }
-      if(!cover){ try{ vToast('这首歌没有封面图'); }catch(_){ } return; }
-      function norm(v){ return String(v||'').toLowerCase().replace(/\.(mp3|flac|m4a|wav|ape|ogg)$/i,'').replace(/[\s\-_·・,，.。()（）\[\]【】'"’“”]/g,''); }
-      var nm=norm(w&&w.n||''), ar=String((w&&w.a)||'').trim();
-      if(!nm){ try{ vToast('先在线播放一首歌'); }catch(_){ } return; }
-      var pool=(typeof SONGS!=='undefined'&&SONGS)?SONGS:[];
-      var cand=pool.filter(function(x){ return norm(x.n)===nm; });
-      if(!cand.length){ cand=pool.filter(function(x){ var n2=norm(x.n); return n2&&(n2.indexOf(nm)>=0||nm.indexOf(n2)>=0)&&Math.abs(n2.length-nm.length)<=4; }); }
-      if(!cand.length){ try{ vToast('本站曲库里没有《'+((w&&w.n)||'')+'》'); }catch(_){ } return; }
-      var pick=cand.filter(function(x){ return ar&&String(x.a||'')===ar; })[0]||cand[0];
-      try{
-        if(typeof covPut!=='function'||typeof editMap!=='function'){ vToast('封面存储不可用'); return; }
-        var ref=covPut(cover);
-        var m=editMap(), k=songKeyOf(pick), o=m[k]||{};
-        o.c=ref; m[k]=o; editWrite(m);
-        if(typeof applyEdits==='function') applyEdits();
-        pick.c=(typeof covResolve==='function')?covResolve(ref):cover;
-        if(typeof renderAll==='function') renderAll();
-        try{ if(typeof editRepaint==='function') editRepaint(); }catch(e){}
-        vToast('封面已存到本站《'+(pick.n||'')+'》');
-      }catch(e){ try{ if(typeof vToast==='function') vToast('存封面失败了'); }catch(_){ } }
-    });
     row('fields','全屏编辑',function(){
       var x=(typeof list!=='undefined'&&typeof cur!=='undefined')?list[cur]:null;
       if(!x){ try{ vToast('先播一首歌'); }catch(_){ } return; }
@@ -26959,22 +26834,10 @@ html.theme-light #stQuick .qk-toggle::after{border-color:rgba(30,36,42,.5)}
       else if(window.openEdit) window.openEdit(x);
       else { var b=q('#editRow'); if(b) b.click(); }
     });
-    row('style','歌词样式',function(){
-      if(typeof buildLyrStyList==='function') buildLyrStyList();
-      if(typeof openLyrSty==='function') openLyrSty(true);
-      else { var b=q('#lyrStyBtn'); if(b) b.click(); }
-    });
-    row('imp','音质详情',function(){ try{ if(window.__qShowCard) window.__qShowCard(); else vToast('稍后再试'); }catch(e){} });
-    row('imp','网络流量',function(){ try{ if(window.__netShow) window.__netShow(); else vToast('稍后再试'); }catch(e){} });
-    row('imp','离线缓存',function(){ try{ if(window.__offShow) window.__offShow(); else vToast('稍后再试'); }catch(e){} });
     row('search','在线搜歌词',function(){
       var x=(typeof nowSong==='function')?nowSong():((typeof list!=='undefined'&&typeof cur!=='undefined')?list[cur]:null);
       if(typeof lyricSearch==='function') lyricSearch('');
       else { var b=q('#stLyricRow'); if(b) b.click(); }
-    });
-    row('bulk','一键补全歌词',function(){
-      if(typeof bulkLyrics==='function') bulkLyrics();
-      else { var b=q('#stBulkRow'); if(b) b.click(); }
     });
     row('file','导入 .lrc 歌词',function(){
       var f=q('#lrcFile'); if(f){ f.value=''; f.click(); }
