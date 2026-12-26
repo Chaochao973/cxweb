@@ -140,8 +140,8 @@ function renderView(){ if(typeof renderAll==='function') renderAll(); }
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.89';
-  window.WEBVER = 'web2.9.89';
+  window.CXBUILT='web2.9.91';
+  window.WEBVER = 'web2.9.91';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -6919,7 +6919,7 @@ html.theme-light:not(.theme-warm):not(.theme-warmnight) #listPage.albdetail .lro
   <button class="tool-row" id="dirBtn"><span class="ti">夹</span><span class="tt"><b>导入整个文件夹</b><i>自动识别音频 / CUE / 歌词；整轨按轨匹配或切分歌词，没有则生成轨标题歌词</i></span><span class="tc">›</span></button>
   <button class="tool-row" id="videoEntry"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg></span><span class="tt"><b>视频模式</b><i>本地视频 / 直链 / M3U8 / 抖音保存的片子</i></span><span class="tc">›</span></button>
   <button class="tool-row" id="urlRow"><span class="ti">链</span><span class="tt"><b>链接播放</b><i>粘贴音频直链（mp3 / m4a / flac / m3u8），网盘公开直链也能放</i></span><span class="tc">›</span></button>
-  <button class="tool-row" id="webRow"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></span><span class="tt"><b>在线资源（站内显示）</b><i>QQ音乐 · 酷狗 · 酷我 一起搜，结果直接在播放器里出现</i></span><span class="tc">›</span></button>
+  <button class="tool-row" id="webRow"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></span><span class="tt"><b>在线搜索（站内显示）</b><i>QQ音乐 · 酷狗 · 酷我 一起搜，结果直接在播放器里出现</i></span><span class="tc">›</span></button>
   <button class="tool-row" id="hqRow" style="display:none"><span class="ti">音</span><span class="tt"><b>音质：原音直出（最高）</b><i id="hqInfo">不压缩、不重采样，按文件原始解码输出</i></span><span class="tc">›</span></button>
   <button class="tool-row" id="locClearRow"><span class="ti">清</span><span class="tt"><b>清空本地音乐</b><i id="locClearInfo">清掉本机导入的歌，释放手机存储</i></span><span class="tc">›</span></button>
   <button class="tool-row" id="pwaRow"><span class="ti">装</span><span class="tt"><b>添加到主屏幕</b><i>iPhone 用 Safari 添加，像 App 一样全屏打开</i></span><span class="tc">›</span></button>
@@ -10552,7 +10552,7 @@ function showWebView(v, fromPop){
   const wrap=$('#webWrap'); if(!wrap) return;
   const wasOpen=wrap.style.display==='block';
   wrap.style.display=v?'block':'none';
-  const tt=document.querySelector('.ap-title'); if(tt) tt.textContent = v?'在线资源':'本歌曲库';
+  const tt=document.querySelector('.ap-title'); if(tt) tt.textContent = v?'在线搜索':'本歌曲库';
   const ch=$('#allChips'); if(ch) ch.style.display=v?'none':'';
   const sb=$('#apStars'); if(sb) sb.style.display=v?'none':'';
   const at=$('#apTools'); if(at) at.style.display=v?'none':'';
@@ -11480,7 +11480,7 @@ function setCatMode(on){
   try{ if(on){ var r=window.__webRecs; if(r&&r.showInline) r.showInline(); } else { var r2=window.__webRecs; if(r2&&r2.hideRecs) r2.hideRecs(); } }catch(e){}
   try{
     const w2=$('#webWrap'), at=document.querySelector('.ap-title');
-    if(at && w2 && w2.style.display==='block') at.textContent = on?'全部音乐分类':'在线资源';
+    if(at && w2 && w2.style.display==='block') at.textContent = on?'全部音乐分类':'在线搜索';
   }catch(e){}
   if(on){ try{ renderCats(); }catch(e){} }
 }
@@ -22718,12 +22718,12 @@ window.__fnDefault=function(){
   /* —— 「+」弹窗：本主题配色 —— */
   function openPlus(){
     var sh=$('fxSheet'), body=$('fxBody'); if(!sh||!body) return;
-    var hd=sh.querySelector('.cfg-head b'); if(hd) hd.textContent='在线资源';
+    var hd=sh.querySelector('.cfg-head b'); if(hd) hd.textContent='在线搜索';
     body.innerHTML='';
     var pl=wbGet(), fv=svGet();
     var items=[
       ['粘贴剪贴板搜索','读剪贴板里的歌名，立刻搜',function(){ closePlus(); pasteSearch(); }],
-      ['我的收藏 · '+fv.length+' 首','搜到的歌点 ☆ 收进来，只在在线资源里听',function(){ closePlus(); showRecs('fav'); }],
+      ['我的收藏 · '+fv.length+' 首','搜到的歌点 ☆ 收进来，只在在线搜索里听',function(){ closePlus(); showRecs('fav'); }],
       ['最近播放 · '+pl.length+' 首','在线听过的歌，点一下直接重听',function(){ closePlus(); showRecs('play'); }],
       ['全部加入播放列表','把当前搜到的结果整批塞进播放列表',function(){ closePlus(); addAllToPl(); }],
       ['清空在线记录','最近播放和收藏一起清掉，不影响本机曲库',function(){ closePlus(); clearWebData(); }],
@@ -24390,7 +24390,7 @@ window.__fnDefault=function(){
     ]},
     privacy:{t:'隐私说明',p:[
       ['数据存在哪？','播放记录、收藏、歌单、你的编辑，全部保存在这台手机的浏览器本地存储里，没有账号也没有服务器，我们看不到。'],
-      ['联网做什么？','只有三件事会联网：① 补歌词/识别专辑时查公共音乐库 ② 在线资源搜索时查 QQ·酷狗·酷我 ③ 播放时从音乐地址取音频流。'],
+      ['联网做什么？','只有三件事会联网：① 补歌词/识别专辑时查公共音乐库 ② 在线搜索时查 QQ·酷狗·酷我 ③ 播放时从音乐地址取音频流。'],
       ['不会上传什么？','不会上传你的播放记录、位置、通讯录，也没有任何埋点统计。']
     ]},
     storage:{t:'存储空间',p:(function(){
@@ -26070,7 +26070,7 @@ html.theme-light #stQuick .qk-toggle::after{border-color:rgba(30,36,42,.5)}
     titleEl.textContent='在线播放列表';
     var q=lastWebQ();
     cntEl.textContent=q.length?q.length+' 首':'';
-    if(!q.length){ body.innerHTML='<div class="sp-empty">在线播放列表还是空的<br>去「在线资源」搜一首歌，这里就会自动记录</div>'; return; }
+    if(!q.length){ body.innerHTML='<div class="sp-empty">在线播放列表还是空的<br>去「探索」点个在线分类，这里就会自动记录</div>'; return; }
     var wi=-1, wOn=false;
     try{ wOn=!!(window.__webMode&&window.__webMode()); if(wOn&&window.__webIdx!=null) wi=window.__webIdx; }catch(e){}
     body.innerHTML=q.map(function(x,i){
@@ -29229,7 +29229,7 @@ html.theme-light #v3WebEntry .wc{color:rgba(0,0,0,.25)}
     var b=document.createElement('button');
     b.id='v3WebEntry'; b.type='button'; b.setAttribute('aria-label','在线资源');
     b.innerHTML='<span class="wi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.4 2.2 3.6 5.2 3.6 8.6s-1.2 6.4-3.6 8.6c-2.4-2.2-3.6-5.2-3.6-8.6s1.2-6.4 3.6-8.6z"/></svg></span>'
-      +'<span class="wt"><b>在线资源</b><em>QQ · 酷狗 · 酷我 站内搜</em></span><span class="wc">›</span>';
+      +'<span class="wt"><b>在线搜索</b><em>QQ · 酷狗 · 酷我 站内搜</em></span><span class="wc">›</span>';
     b.onclick=function(){
       try{ if(typeof openAll==='function') openAll(); if(typeof showWebView==='function') showWebView(true); }catch(e){}
     };
@@ -30420,7 +30420,7 @@ html.theme-light #secBgPick .sb-foot button,html.theme-light #secBgPick .sb-foot
     songs:{n:'曲库列表', els:['#v3Home','#v3List','#listPage']},
     pl:{n:'播放列表', els:['#plSheet']},
     alb:{n:'专辑', els:['#albPage']},
-    web:{n:'在线资源', els:['#allPage']},
+    web:{n:'在线搜索', els:['#allPage']},
     video:{n:'视频', els:['#videoPage']},
     set:{n:'设置', els:[]}
   };
@@ -31554,7 +31554,7 @@ html.theme-light #mdisc .md-cv{box-shadow:0 12px 30px rgba(0,0,0,.20),0 0 0 1px 
     return '<div class="ex-card" data-id="'+esc(x.id)+'"><div class="th"><img loading="lazy" src="'+esc(x.img)+'" alt=""><span class="pc">▶ '+fmt(x.pc)+'</span></div><b>'+esc(x.name)+'</b></div>';
   }
   var body=page.querySelector('#exBody');
-  /* web2.9.83：在线板块的全部分类，按组以纯文字并入探索页 */
+  /* web2.9.83：在线板块的全部分类，按组以纯文字并入探索页；web2.9.90 改为默认收起 + 纯文字行，避免占满首屏 */
   var catNode=null;
   function ensureCats(){
     if(!catNode){
@@ -31565,16 +31565,24 @@ html.theme-light #mdisc .md-cv{box-shadow:0 12px 30px rgba(0,0,0,.20),0 0 0 1px 
         var g=c.g||'分类'; if(!map[g]){ map[g]={g:g, items:[]}; groups.push(map[g]); }
         map[g].items.push({c:c, i:i});
       });
-      var h='<div class="ex-cats-hd"><b>在线分类</b><i>'+src.length+' 个 · 点一下直接播</i></div>';
+      var bodyHtml='';
       groups.forEach(function(gr){
-        h+='<div class="ex-cats-grp"><span class="ex-cats-g">'+esc(gr.g)+'</span><div class="ex-cats-list">'+
-          gr.items.map(function(it){ return '<button type="button" class="ex-cat-t" data-i="'+it.i+'">'+esc(it.c.k)+'</button>'; }).join('')+
-        '</div></div>';
+        bodyHtml+='<div class="ex-cats-grp"><span class="ex-cats-g">'+esc(gr.g)+'</span><span class="ex-cats-list">'+
+          gr.items.map(function(it,idx){ return (idx?'<i class="ex-cats-sep">·</i>':'')+'<button type="button" class="ex-cat-t" data-i="'+it.i+'">'+esc(it.c.k)+'</button>'; }).join('')+
+        '</span></div>';
       });
-      catNode.innerHTML=h;
-      catNode.querySelectorAll('.ex-cat-t').forEach(function(b){
-        b.onclick=function(){
-          var c=src[+b.dataset.i]; if(!c) return;
+      catNode.innerHTML='<button type="button" class="ex-cats-hd"><b>在线分类</b><i>'+src.length+' 个 · 点一下直接播</i><em class="ex-cats-arw">▸</em></button>'+
+        '<div class="ex-cats-body" style="display:none">'+bodyHtml+'</div>';
+      var head=catNode.querySelector('.ex-cats-hd'), bd=catNode.querySelector('.ex-cats-body'), arw=catNode.querySelector('.ex-cats-arw');
+      head.onclick=function(){
+        var open=bd.style.display==='none';
+        bd.style.display=open?'block':'none';
+        if(arw) arw.textContent=open?'▾':'▸';
+        catNode.classList.toggle('open',open);
+      };
+      catNode.querySelectorAll('.ex-cat-t').forEach(function(btn){
+        btn.onclick=function(){
+          var c=src[+btn.dataset.i]; if(!c) return;
           try{ closeEx(); }catch(e){}
           try{ playCat(c); }catch(e){}
         };
@@ -36025,17 +36033,19 @@ html:not(.theme-light) body #exAddSrc{background:#151b18!important;border-color:
 })();
 </script>
 <style id="exCatsCss">
-#exCats{margin:2px 14px 12px;padding:10px 12px 8px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
-#exCats .ex-cats-hd{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px}
-#exCats .ex-cats-hd b{font-size:.9375rem;font-weight:800;color:var(--acc,#3ee06f)}
-#exCats .ex-cats-hd i{font-style:normal;font-size:.6875rem;opacity:.55}
-#exCats .ex-cats-grp{display:flex;align-items:flex-start;gap:8px;margin:7px 0}
-#exCats .ex-cats-g{flex:none;width:30px;padding-top:5px;font-size:.6875rem;opacity:.55;line-height:1.2}
-#exCats .ex-cats-list{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
-#exCats .ex-cat-t{padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.05);color:inherit;font-size:.75rem;line-height:1.15}
-#exCats .ex-cat-t:active{background:rgba(62,224,111,.18);border-color:rgba(62,224,111,.45)}
+#exCats{margin:2px 14px 10px;padding:0 12px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
+#exCats .ex-cats-hd{width:100%;display:flex;align-items:baseline;gap:8px;padding:10px 2px;border:0;background:none;color:inherit;text-align:left;font:inherit}
+#exCats .ex-cats-hd b{font-size:.875rem;font-weight:800;color:var(--acc,#3ee06f)}
+#exCats .ex-cats-hd i{font-style:normal;font-size:.6875rem;opacity:.55;flex:1;text-align:left}
+#exCats .ex-cats-arw{font-style:normal;opacity:.55;font-size:.75rem}
+#exCats .ex-cats-body{padding:0 0 10px}
+#exCats .ex-cats-grp{display:flex;gap:8px;margin:4px 0;line-height:1.75}
+#exCats .ex-cats-g{flex:none;width:30px;font-size:.6875rem;opacity:.5;padding-top:1px}
+#exCats .ex-cats-list{flex:1;min-width:0;font-size:.75rem}
+#exCats .ex-cat-t{display:inline;padding:1px 1px;border:0;background:none;color:inherit;font-size:.75rem;line-height:1.75;opacity:.86}
+#exCats .ex-cat-t:active{color:var(--acc,#3ee06f);opacity:1}
+#exCats .ex-cats-sep{display:inline-block;font-style:normal;opacity:.35;padding:0 4px}
 html.theme-light #exCats{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.06)}
-html.theme-light #exCats .ex-cat-t{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.08)}
 #webCatBtn{display:none!important}
 </style>
 <style id="fnNoAlbAi">
