@@ -140,8 +140,8 @@ function renderView(){ if(typeof renderAll==='function') renderAll(); }
    5. idle         播放时常亮
 */
 (function(){
-  window.CXBUILT='web2.9.80';
-  window.WEBVER = 'web2.9.80';
+  window.CXBUILT='web2.9.81';
+  window.WEBVER = 'web2.9.81';
   function send(o){
     try{
       var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cxBridge;
@@ -13324,10 +13324,8 @@ function fxTools(){
     ['只显示当前句', '歌词页只留正在唱的那一句，其余淡到看不见', 'lrcOne', 'text', 0],
     ['批量导出歌词', '把全部带歌词的歌合并导成一个 txt', ()=>{ try{ window.__exportLyrics&&window.__exportLyrics(); }catch(e){} }, 'pre'],
     ['$','手势'],
-    ['定位小绿点', '纵向滚动列表时显示定位标', 'dotShow', 'pin'],
     ['滑动咔哒音', '上下滑列表时每经过一行「哒」一声，像拧旋钮', 'scrollTick', 'bot'],
     ['咔哒音音量', '每经过一行那声「哒」的大小：'+tickVolTxt(), ()=>{ var v=+gv('scrollTickVol',2); v=v>=3?1:v+1; gset('scrollTickVol',v); setTimeout(()=>fxRender(),60); }, 'bot'],
-    ['小绿点隐藏时长', '停手多少秒后自动隐藏', 'dotHide', 'clock'],
     ['海报手势锁定', '全屏内滑动不切歌、不跳曲目页', 'posterLock', 'lock'],
     ['上下滑切歌', '关闭后全屏海报不响应上下滑切歌', 'swipeTrack', 'swipe'],
     ['斜滑误触屏蔽', '斜向滑动不触发上下动作', 'diagBlock', 'shield'],
@@ -13380,7 +13378,6 @@ function fxTools(){
     ['迷你条细进度线', '迷你条底部一条 2px 细线跟着播放走（不喜欢就关）', 'mbBarShow', 'prog', 0],
     ['$','外观'],
     ['显示曲目数量', '曲目页顶部「曲目总数：N」标签，不想要可关掉', 'countOn', 'prog', 1],
-    ['在线资源绿点', '在线资源里来源筛选的小圆点、正在播放那行的左侧绿条', 'webDot', 'pin', 1],
     ['外观', '白天黑夜 / 配色 / 字号', ()=>{ try{ window.__openFm(); }catch(e){} }, 'text'],
     ['播放键大小', '播放页中间播放键：'+playSzTxt(), ()=>{ window.__cyclePlaySz&&window.__cyclePlaySz(); setTimeout(()=>fxRender(),60); }, 'prog'],
     ['列表封面大小', '曲库每行封面：'+rowCvTxt(), ()=>{ window.__cycleRowCv&&window.__cycleRowCv(); setTimeout(()=>fxRender(),60); }, 'layer'],
@@ -29564,8 +29561,8 @@ html.theme-warmnight #tCur2,html.theme-warmnight #tDur2{color:rgba(240,228,211,.
   window.__applyCount();
   window.__applyWebDot=function(){
     try{
-      var on=(typeof gv==='function')?!!gv('webDot',1):true;
-      document.body.classList.toggle('webdot',on);
+      /* web2.9.81：在线资源绿点按要求删除，永远不显示 */
+      document.body.classList.remove('webdot');
     }catch(e){}
   };
   try{ window.__applyWebDot&&window.__applyWebDot(); }catch(e){}
@@ -35944,5 +35941,6 @@ html:not(.theme-light) body #exAddSrc{background:#151b18!important;border-color:
   setTimeout(function(){ try{ syncWebSrc(); renderSrcBar&&renderSrcBar(); }catch(e){} }, 1200);
 })();
 </script>
+<style id="fnNoGreenDot">#webDot,#v3Locate,#v3LocateTip,#v3LocateLbl,#fnIdxBar{display:none!important}</style>
 </body>
 </html>
